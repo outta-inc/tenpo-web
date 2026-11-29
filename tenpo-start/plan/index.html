@@ -2336,16 +2336,33 @@ async function accLink(){if(accBusy)return;accBusy=true;try{const r=await accRpc
 async function accSync(){if(!S._acc||!ACCU||accBusy)return;const p=accPayload();if(accSig(p)===S._acc.sig)return;accBusy=true;
  try{const w=await accPut(S._acc.rev,false);if(w&&w.conflict){const r=await accRpc('start_get');accConflict(r)}}catch(e){ACCMSG=accNice(e)}finally{accBusy=false}}
 window.accSched=()=>{if(S._acc&&ACCU){clearTimeout(accT);accT=setTimeout(accSync,2500)}};
+/* ---- お店の置き場（2026-11-29）：登録すると「準備中のお店」が1つできる（tenpo-os box-start v0.2）。
+   すでに TENPO/OS のお店のオーナーの人にだけ、今の会社の新しいお店として置くかを聞く。
+   口がまだ無い時・選べる会社が無い時は、何も出さない（ほとんどの人には、何も変わらない） ---- */
+let ACCST=null;const ORGLATER='tenpo-start:org-later';
+async function accStore(){try{const r=await accRpc('start_store');ACCST=r&&r.exists?r:null}catch(e){ACCST=null}return ACCST}
+const accOrgNeed=()=>!!(ACCST&&ACCST.stage==='preparing'&&ACCST.org&&Array.isArray(ACCST.org_choices)&&ACCST.org_choices.length);
+const accOrgNow=()=>!accOrgNeed()?'':ACCST.org.mode==='existing'?ACCST.org.name+'の新しいお店':ACCST.org.decided?'別の会社のお店':'まだ選んでいません';
+function accOrgSheet(){if(!accOrgNeed())return;const o=ACCST.org,cs=ACCST.org_choices,on=c=>o.mode==='existing'&&o.id===c.org_id;
+ openSheet(`<h3>このお店の置き場</h3><p class="shl">あなたは、すでに TENPO/OS のお店のオーナーです。準備中のお店「${esc(ACCST.name||'')}」を、今の会社の新しいお店として置けます。あとで変えられます。</p>
+ ${cs.map((c,i)=>`<button class="nrow" data-org="${i}"><span class="nt2"><b>今の会社の新しいお店として${on(c)?'（いまはこちら）':''}</b><small>${esc(c.name)}（今のお店：${esc((c.stores||[]).join('・'))}）</small></span><em>›</em></button>`).join('')}
+ <button class="nrow" data-org="new"><span class="nt2"><b>別の会社として${o.decided&&o.mode==='new'?'（いまはこちら）':''}</b><small>今の会社とは分けて、新しく始める</small></span><em>›</em></button>
+ <button class="btn ghost" id="org_later">あとで決める</button>`);
+ const set=async org=>{try{const r=await accRpc('start_store_org_set',{p_org:org});if(r&&r.exists)ACCST=r;try{localStorage.removeItem(ORGLATER)}catch(e){}closeSheet();toast(org?'今の会社の新しいお店として置きました':'別の会社として置きました')}catch(e){toast(accNice(e))}};
+ document.querySelectorAll('#sheet [data-org]').forEach(b=>b.onclick=()=>{const k=b.dataset.org;set(k==='new'?null:cs[+k].org_id)});
+ document.getElementById('org_later').onclick=()=>{try{localStorage.setItem(ORGLATER,'1')}catch(e){}closeSheet()}}
+async function accOrgAsk(){await accStore();if(!accOrgNeed()||ACCST.org.decided)return;try{if(localStorage.getItem(ORGLATER))return}catch(e){}
+ const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('on'))return;accOrgSheet()}
 async function accInit(){const q=location.search,back=/[?&](code|error|error_description)=/.test(q),bad=/[?&]error(_description)?=/.test(q);
  try{await accLoad();const g=await SB.auth.getSession();ACCU=g&&g.data&&g.data.session?g.data.session.user:null}catch(e){ACCU=null;if(S._accP&&back)toast(accNice(e))}
  if(back)try{history.replaceState(null,'',location.pathname)}catch(e){}
  if(bad||(back&&!ACCU)){if(S._accP){delete S._accP;save()}toast('登録は完了していません。下書きは、この端末に残っています');return}
  if(!ACCU){if(S._acc)ACCMSG='ログインが切れています。もう一度ログインすると、アカウントに残せます。';if(S._acc)render();return}
- if(S._accP||S._acc)await accLink();render()}
+ if(S._accP||S._acc)await accLink();render();if(ACCU&&S._acc)accOrgAsk()}
 function accSheet(login){const n=Object.values(IVS.answers).filter(a=>a.value!=null).length;
  openSheet(`<h3>${login?'ログインして、続きから開く':'無料で登録して、この計画を続ける'}</h3>
  <p class="shl">${login?'登録した時と同じ方法を選んでください。':'ここまでの回答と、自分で残した変更を引き継げます。空欄が多くても登録できます。'}</p>
- ${login?'':`<div class="grp">引き継ぐ内容</div><ul class="rows"><li><span>ヒアリングの答え</span><b>${n}件</b></li><li><span>計画の数字・メモ・ここまでの歩み</span><b>${S._u?'あり':'これから'}</b></li><li><span>相談番号</span><b>${S._id||'まだありません'}</b></li></ul><p class="emp">写真は、この端末に残ります（アカウントには入りません）。</p>`}
+ ${login?'':`<div class="grp">引き継ぐ内容</div><ul class="rows"><li><span>ヒアリングの答え</span><b>${n}件</b></li><li><span>計画の数字・メモ・ここまでの歩み</span><b>${S._u?'あり':'これから'}</b></li><li><span>相談番号</span><b>${S._id||'まだありません'}</b></li></ul><p class="emp">写真は、この端末に残ります（アカウントには入りません）。</p><p class="emp">登録すると、この計画を置く「準備中のお店」が1つできます。</p>`}
  <button class="btn" style="background:#06C755;color:#fff" data-accgo="custom:line">LINEで${login?'ログイン':'登録'}</button>
  <button class="btn ghost" data-accgo="google">Googleで${login?'ログイン':'登録'}</button>
  <div class="field" style="margin-top:14px"><label>メールで${login?'ログイン':'登録'}</label><input type="email" id="acc_mail" autocomplete="email" inputmode="email" placeholder="メールアドレス"></div>
@@ -2683,7 +2700,7 @@ function guideSheet(){const has=PUB?!!S._u:true;const G=[['home','ホーム','�
 /* ---- あなたの登録 ---- */
 function meSheet(){const s=PUB&&!S._u?null:st(),asks=s?(s.asks||[]):[];const at=S._acc&&S._acc.at?new Date(S._acc.at):null;
  openSheet(`<h3>あなたの登録</h3>
- <div class="sec"><div class="grp">登録</div>${!PUB?'<p class="emp">確認用の画面では、登録は動きません。</p>':S._acc?`<p class="shl" style="margin:0">${ACCMSG?esc(ACCMSG)+' <button class="lk" data-report-error="アカウントへの保存・再開">この不具合を知らせる</button>':'登録済みです。この計画は、アカウントに残っています。'}${at?`<br>登録した日：${at.getFullYear()}/${at.getMonth()+1}/${at.getDate()}`:''}</p><button class="btn ghost" data-accout="1">ログアウト</button>`:`<p class="shl" style="margin:0">まだ登録していません。内容は、この端末のこのブラウザにだけ残っています。</p><button class="btn dark" data-accopen="1">無料で登録して、この計画を続ける</button><button class="btn ghost" data-accopen="login">登録済みの方は、ログイン</button>`}</div>
+ <div class="sec"><div class="grp">登録</div>${!PUB?'<p class="emp">確認用の画面では、登録は動きません。</p>':S._acc?`<p class="shl" style="margin:0">${ACCMSG?esc(ACCMSG)+' <button class="lk" data-report-error="アカウントへの保存・再開">この不具合を知らせる</button>':'登録済みです。この計画は、アカウントに残っています。'}${at?`<br>登録した日：${at.getFullYear()}/${at.getMonth()+1}/${at.getDate()}`:''}</p>${accOrgNeed()?`<button class="nrow" data-tl="org:"><span class="nt2"><b>お店の置き場</b><small>${esc(accOrgNow())}</small></span><em>›</em></button>`:''}<button class="btn ghost" data-accout="1">ログアウト</button>`:`<p class="shl" style="margin:0">まだ登録していません。内容は、この端末のこのブラウザにだけ残っています。</p><button class="btn dark" data-accopen="1">無料で登録して、この計画を続ける</button><button class="btn ghost" data-accopen="login">登録済みの方は、ログイン</button>`}</div>
  <div class="sec"><div class="grp">事務局への相談</div><ul class="rows"><li><span>相談番号</span><b>${S._id||'まだありません'}</b></li></ul>${asks.slice(-5).reverse().map(a=>`<div class="lrow"><div class="lm"><b>${esc(a.t)}</b><small>相談の文を用意した・${dLabel(a.day)}</small></div></div>`).join('')||'<p class="emp">相談の記録は、まだありません。相談は無料です。</p>'}</div>
  <div class="sec"><div class="grp">内容</div>${PUB?'<button class="nrow" data-ivopen="1" data-act2="close"><span class="nt2"><b>ヒアリングの答えを見る・直す</b></span><em>›</em></button>':''}
  <button class="nrow" data-tl="guide:"><span class="nt2"><b>TENPO/STARTでできること</b></span><em>›</em></button>
@@ -2695,10 +2712,10 @@ function meWipe(){const reg=PUB&&S._acc&&ACCU;
  openSheet(`<h3>内容を消しますか</h3><p class="shl">この端末に入っている答え・計画・メモ・写真が消えます。${S._acc?(reg?'アカウントに残した計画も消します。':'いまはログインが切れているので、アカウントに残した計画は消えません。消すには、ログインしてからもう一度お試しください。'):''}元には戻せません。</p>
  <p class="emp">先に「内容を書き出す」で、手元に残しておけます。</p><button class="btn dark" id="wipe_go" style="background:var(--bad)">消す</button><button class="btn ghost" data-act="close">やめる</button>`);
  $i('wipe_go').onclick=async()=>{$i('wipe_go').disabled=true;try{if(reg){await accRpc('start_delete');await SB.auth.signOut().catch(()=>{})}}catch(e){toast('アカウントの計画を消せませんでした。通信を確かめて、もう一度お試しください');$i('wipe_go').disabled=false;return}
-  try{[KEY,KEY+':before-account',IV.STORAGE_KEY,IV.STORAGE_KEY+':backup',IV.STORAGE_KEY+':before-account'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.replace(location.pathname)}}
+  try{[KEY,KEY+':before-account',IV.STORAGE_KEY,IV.STORAGE_KEY+':backup',IV.STORAGE_KEY+':before-account',ORGLATER].forEach(k=>localStorage.removeItem(k))}catch(e){}location.replace(location.pathname)}}
 const HBTN=`<button class="hbtn" data-tl="me:" aria-label="あなたの登録"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.300 1.800 7.500 5.400"/></svg></button>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(b){const[a,...r]=b.dataset.tl.split(':'),v=r.join(':'),s=PUB&&!S._u?null:st();
-  if(a==='me'){meSheet();return}if(a==='guide'){guideSheet();return}if(a==='export'){meExport();return}if(a==='wipe'){meWipe();return}if(!s)return;
+  if(a==='me'){meSheet();return}if(a==='org'){accOrgSheet();return}if(a==='guide'){guideSheet();return}if(a==='export'){meExport();return}if(a==='wipe'){meWipe();return}if(!s)return;
   if(a==='td'){tdSheet(v);return}if(a==='tdadd'){tdEdit(null,true);return}if(a==='tde'){tdEdit(v);return}if(a==='tdc'){tdToggle(v);return}
   if(a==='tool'){TOOL[v]();return}if(a==='ct'){ctEdit(v);return}
   if(a==='qtpick'){const q=s.qt.find(x=>x.id===v);s.qt.forEach(x=>{if(x.cat===q.cat)x.pick=x.id===v});s.m=s.m||{unM:3,seiM:3};s.m[q.cat]=q.amt;log(`見積もりを選んだ（${esc(q.n)}・${man(q.amt)}）。開業資金に入れた`);save();render();qtSheet();return}
