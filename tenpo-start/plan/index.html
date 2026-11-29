@@ -636,6 +636,8 @@ details.card.flow-details{padding-top:5px;padding-bottom:5px}
 .pjdet>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);margin-right:6px}
 .pjdet[open]>summary::after{transform:rotate(-135deg)}
 .pjdet[open]{padding-bottom:12px}
+.pjsrc{display:inline-block;margin-top:4px;font-size:12px;color:var(--sub);text-decoration:underline;overflow-wrap:anywhere}
+.pjar0 .btn{margin-top:6px}
 </style>
 </head>
 <body>
@@ -3275,19 +3277,25 @@ function pjNext(p,d){const vis=p.vday===todayStr(),nx=d.next||{},li=a=>a.length?
    :k==='pass'?`<button class="btn dark" data-pf="back:">ほかの物件を見る・足す</button>${askL}`
    :`${li(asks)}${askB}${visL}`;
   return `<div class="card nxc"><p class="hmk">いちばん先に</p><h2>${ic(k==='visit'?'flag':k==='rethink'?'chart':'file')}${esc(nx.title||'不動産会社に確かめる')}</h2>${nx.why?`<p class="lead">${esc(nx.why)}</p>`:''}${body}</div>`}
-/* 画面の上：見立て → なぜ → 成り立たせるなら → 次にすること */
+/* 周辺のこと：AIがウェブで調べた、競合・人の流れ・街の特徴・変化。出典のリンクつき。前に作った見立て（周辺なし）には、調べるボタンを出す */
+function pjArea(p,d,stale){if(isEx(p))return '';
+  if(!('area' in d))return stale?'':`<div class="pft pjar0"><p>周辺のお店や街のことは、まだ調べていません。</p><button class="btn ghost sm" data-pj="redo:${p.id}">周辺も調べて、見立てを作り直す</button></div>`;
+  const a=d.area;if(!a)return '';const pts=(a.points||[]).filter(x=>x&&x.text);
+  return `<div class="card"><h2>周辺のこと</h2>${a.summary?`<p class="lead">${esc(a.summary)}</p>`:''}${pts.map(x=>`<div class="pjr"><div class="pjrh"><span class="pja">${esc(x.kind||'周辺')}</span></div><p>${esc(x.text)}</p>${/^https?:\/\//.test(x.source_url||'')?`<a class="pjsrc" href="${esc(x.source_url)}" target="_blank" rel="noopener noreferrer">出典：${esc(x.source_title||'開く')}</a>`:''}</div>`).join('')}<p class="ftn">AIがネットで調べた情報です。古いことや、違っていることがあります。大事な点は、現地で確かめてください。</p></div>`}
+/* 画面の上：見立て → なぜ → 周辺のこと → 成り立たせるなら → 次にすること */
 function pjTop(p){const d=pjData(p),ex=isEx(p),busy=PJ.busy[p.id],er=PJ.err[p.id];let stale=false;
   if(d&&!busy){try{stale=p.jg.h!==pjHash(pjFacts(p))}catch(e){}}
   const head=(cls,badge,msg,extra)=>`<div class="card pj ${cls}"><p class="hmk">${esc(p.n)}</p><div class="pjv">${badge}<b>${msg}</b></div>${pjNums(p)}${extra||''}</div>`;
   if(d&&!busy){const v=PJ_V[d.verdict]||'non';
    return head(v,`<span class="pjb ${v}">${esc(d.verdict)}</span>`,esc(d.headline),stale?`<div class="pjst"><span>計画や金額が変わったので、見立てが古くなっています。</span><button class="btn ghost sm" data-pj="redo:${p.id}">見立てを作り直す</button></div>`:'')
    +(d.reasons&&d.reasons.length?`<div class="card"><h2>なぜ、そう見えるか</h2>${d.reasons.map(x=>`<div class="pjr ${x.good?'good':'bad'}"><div class="pjrh"><span class="pja">${esc(x.axis)}</span><b>${esc(x.point)}</b><i>${x.good?'良い点':'気がかり'}</i></div><p>${esc(x.basis)}</p></div>`).join('')}</div>`:'')
+   +pjArea(p,d,stale)
    +(d.make_work&&d.make_work.length?`<div class="card"><h2>この物件で成り立たせるなら</h2>${d.make_work.map((x,i)=>`<div class="pjm"><div class="pfoh"><span class="nn">${i+1}</span><b>${esc(x.change)}</b></div><p>${esc(x.effect)}</p><p class="pjc"><small>お店の思いとの兼ね合い</small>${esc(x.conflict)}</p></div>`).join('')}${condOn()?`<button class="lk" data-pj="det:${p.id}">数字で試す（下の「詳しい数字と、試せる案」）</button>`:''}</div>`:'')
    +pjNext(p,d)
    +(d.compare&&!ex?`<div class="pft pjcp"><b>ほかの候補と比べると</b><p>${esc(d.compare)}</p><button class="lk" data-pf="back:">候補を並べて見る</button></div>`:'')
    +`<p class="ftn">見立ては、物件の資料と、あなたの計画・思いから、AIが作っています。数字はアプリの計算です（仮の数を含みます）。決めるのは、あなたです。</p>`}
   if(ex)return head('non','<span class="pjb non">例</span>','例の物件です。数字だけを出しています。','')+nxCard(p);
-  if(busy||(!er&&!d))return head('non','<span class="msspin sm"></span>','AIが、この物件の見立てを作っています（10〜20秒）','')+nxCard(p);
+  if(busy||(!er&&!d))return head('non','<span class="msspin sm"></span>','AIが周辺のことを調べて、この物件の見立てを作っています（30秒〜1分ほど）','')+nxCard(p);
   if(er==='login')return head('non','<span class="pjb non">見立て</span>','無料登録すると、あなたの計画と思いに照らした見立てを、AIが作ります。',`<button class="btn dark" data-pj="reg:">無料で登録して、見立てを見る</button>`)+nxCard(p);
   return head('non','<span class="pjb non">見立て</span>',er==='limit'?'今日の見立ては、上限に達しました。明日また作れます。':'見立てを作れませんでした。少し待ってから、もう一度試してください。',er==='limit'?'':`<button class="btn ghost sm" data-pj="retry:${p.id}">もう一度、見立てを作る</button>${er!=='ai'&&er!=='net'?`<p class="ftn">（理由の札：${esc(String(er).slice(0,40))}）</p>`:''}`)+nxCard(p)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pj]');if(!b)return;const[a,id]=b.dataset.pj.split(':');
