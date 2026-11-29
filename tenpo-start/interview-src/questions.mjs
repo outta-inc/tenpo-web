@@ -21,8 +21,8 @@ export const CATEGORIES = [
 ].map(([value,label,desc,hidden])=>({value,label,...(desc?{desc}:{}),...(hidden?{hidden:true}:{})}));
 // [値, 表示, 大項目, 計算の形, 隠す]
 export const BUSINESSES = [
- ['cafe','カフェ・喫茶','food','seated'],['noodle','ラーメン・カレー・そばなどの専門店','food','seated'],
- ['restaurant','食堂・定食屋・レストラン','food','seated'],['bistro','予約が中心のレストラン・ビストロ','food','seated'],
+ ['cafe','カフェ・喫茶','food','seated'],['noodle','ラーメン・カレーなどの専門店','food','seated'],
+ ['restaurant','食堂・定食屋・レストラン','food','seated'],['bistro','ビストロ・予約中心の店','food','seated'],
  ['izakaya','居酒屋','food','seated'],['bar','バー・スナック','food','seated'],
  ['bento','弁当・惣菜','takeaway','takeaway'],['cake','パン・ケーキ・菓子','takeaway','takeaway'],
  ['stand','コーヒーやドリンクのスタンド','takeaway','takeaway'],['retail','雑貨・花などの物販','takeaway','takeaway'],
