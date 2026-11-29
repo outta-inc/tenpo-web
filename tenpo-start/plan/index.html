@@ -2981,8 +2981,21 @@ async function msCanvases(files){const out=[],note=[];let ph=0,pdfN=0;
    if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){pdfN++;const r=await msPdf(f),nm=files.filter(x=>/pdf/i.test(x.type+x.name)).length>1?`PDF${pdfN}の`:'PDF ';
     r.cv.forEach((c,i)=>{if(out.length<3)out.push({cv:c,l:`${nm}${i+1}ページ目`})});
     if(r.n>r.cv.length)note.push(`PDFは${r.n}ページあります。${r.cv.length}ページ目までを読みました。家賃が別のページにある時は、そのページのスクリーンショットを「写真から選ぶ」で足してください。`)}
-   else{const u=URL.createObjectURL(f);try{out.push({cv:await msImg(u,1600),l:`写真${++ph}枚目`})}finally{URL.revokeObjectURL(u)}}}
+   else{const u=URL.createObjectURL(f);try{const im=await msLoad(u);ph++;
+    if(im.height/im.width>2.2){const t=msTall(im,3-out.length);t.cv.forEach((c,i)=>out.push({cv:c,l:t.cv.length>1?`写真${ph}枚目（長い画面 ${i+1}/${t.cv.length}）`:`写真${ph}枚目（長い画面）`}));if(t.cut)note.push(`写真${ph}枚目は、とても長い画面です。上から約${t.cut}%までを読みました。家賃や共益費がもっと下にある時は、その部分だけのスクリーンショットを足してください。`)}
+    else out.push({cv:await msImg(u,1600),l:`写真${ph}枚目`})}finally{URL.revokeObjectURL(u)}}}
   return{items:out.slice(0,3),note}}
+function msLoad(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('img'));im.src=src})}
+/* 縦に長いスクリーンショット（募集ページの全体など）：縮めると文字が読めなくなるので、短冊に切って1枚に2〜3列で並べる。
+   文字が読める幅（480px以上）を保ち、送る画像の枚数（残り）に収まるだけ読む */
+function msTall(im,budget){budget=Math.max(1,budget);const W=im.width,H=im.height,SH=1600,GAP=12;let pick=null;
+  for(const cw of[760,640,520,480]){const sc=Math.min(1,cw/W),col=Math.round(W*sc),per=Math.max(1,Math.floor((1600+GAP)/(col+GAP))),strip=SH/sc,ov=Math.round(60/sc),need=Math.ceil((H-ov)/(strip-ov)),imgs=Math.ceil(need/per);
+   pick={sc,col,per,strip,ov,need,imgs};if(imgs<=budget)break}
+  const{sc,col,per,strip,ov}=pick,maxStrips=Math.min(pick.need,budget*per),out=[];
+  for(let k=0;k<maxStrips;k+=per){const n=Math.min(per,maxStrips-k),cv=document.createElement('canvas');cv.width=n*col+(n-1)*GAP;cv.height=SH;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+   for(let j=0;j<n;j++){const y0=(k+j)*(strip-ov),h=Math.min(strip,H-y0);if(h<=0)break;g.drawImage(im,0,y0,W,h,j*(col+GAP),0,col,h*sc);if(j){g.fillStyle='#ccc';g.fillRect(j*(col+GAP)-GAP/2-1,0,2,SH);g.fillStyle='#fff'}}
+   out.push(cv)}
+  const covered=Math.min(H,maxStrips*(strip-ov)+ov);return{cv:out,cut:covered<H?Math.round(covered/H*100):0}}
 /* 募集の文は、そのまま画像にして同じ読み取りに渡す（読み取りの仕組みは画像だけを受ける） */
 function msTextItems(t){t=String(t).replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').slice(0,3000);const W=1200,pad=40,fs=30,lh=46,per=Math.floor((1600-pad*2)/lh),probe=document.createElement('canvas').getContext('2d');probe.font=`${fs}px sans-serif`;
   const lines=[];t.split('\n').forEach(p=>{let l='';for(const ch of p){if(probe.measureText(l+ch).width>W-pad*2){lines.push(l);l=ch}else l+=ch}lines.push(l)});
@@ -3017,7 +3030,7 @@ async function msRun(items,note,into){const tok=await msToken();
   let res;try{const rr=await fetch(MS_FN,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok,apikey:ACC.key},body:JSON.stringify({images:imgs,biz:MS_BIZ[cur]||''})});res=await rr.json().catch(()=>({ok:false,error:'net'}))}catch(e){res={ok:false,error:'net'}}
   if(!document.getElementById('sheet').classList.contains('on'))return;
   if(!res||!res.ok){const m={limit:`今日の読み取りは上限（${MS_DAY}回）に達しました。明日また使えます。いまは手で入れられます。`,auth:'ログインが切れています。もう一度ログインしてください。',not_listing:'物件の資料として読めませんでした。家賃や広さが写るように撮り直すか、募集の文を貼り付けてください。',big:'写真が大きすぎました。もう一度撮ってください。'}[res&&res.error]||'うまく読み取れませんでした。少し待ってから、もう一度試してください。';
-   openSheet(`<h3>読み取れませんでした</h3><p class="shl">${m}</p><button class="btn dark" data-ms="back">資料を選び直す</button><button class="btn ghost" data-ms="paste">募集文を貼り付ける</button><button class="btn ghost" data-ms="manual">家賃を手で入れる</button>`);return}
+   openSheet(`<h3>読み取れませんでした</h3><p class="shl">${m}</p>${res&&res.error&&!['limit','auth','not_listing','big'].includes(res.error)?`<p class="ftn">（理由の札：${esc(String(res.error).slice(0,40))}）</p>`:''}<button class="btn dark" data-ms="back">資料を選び直す</button><button class="btn ghost" data-ms="paste">募集文を貼り付ける</button><button class="btn ghost" data-ms="manual">家賃を手で入れる</button>`);return}
   msPendClear();const ths=[];for(const x of items)ths.push({l:x.l,d:(await msImg(x.cv.toDataURL('image/jpeg',.85),900)).toDataURL('image/jpeg',.66)});
   msConfirm(res.data||{},ths,res.left,note,into)}
 /* 見本：資料が手元にない人が、架空の物件で流れを試す（AIは使わない・登録なし） */
