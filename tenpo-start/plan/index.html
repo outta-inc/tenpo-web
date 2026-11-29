@@ -407,6 +407,11 @@ button.cbtmp{display:block;width:100%;text-align:left;border:0;font:inherit}
 .cbg{border:1.5px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin-top:12px;background:#fff}.cbg.need{border-color:var(--gold);background:#fffaf0}
 .cbh{font-weight:700;font-size:14.5px;padding:10px 0 4px;display:flex;align-items:center;gap:8px}.cbnew{font-size:11.5px;font-weight:700;color:#fff;background:var(--gold);border-radius:99px;padding:2px 8px}
 .cbn{font-size:12.5px;color:var(--sub);line-height:1.65;margin:4px 0 6px}
+.cbflow{border:1.5px solid var(--green);border-radius:14px;padding:4px 14px 8px;margin-top:12px;background:#fff}
+.cbfr{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left}
+.cbfr .sg{flex:none;width:14px;font-weight:700;color:var(--sub);text-align:center}.cbfr .tx{flex:1;min-width:0}.cbfr .tx b{display:block;font-size:14.5px}.cbfr .tx small{display:block;font-size:12px;color:var(--sub);line-height:1.5}
+.cbfr .v{flex:none;font-weight:700;font-size:15px;white-space:nowrap}.cbfr i{flex:none;color:var(--sub);font-style:normal}
+.cbft{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-top:2px solid var(--green);padding:10px 0 2px}.cbft span{font-weight:700;font-size:14px}.cbft b{font-size:20px;color:var(--green);white-space:nowrap}
 .cbr{padding:10px 0;border-top:1px solid var(--line)}.cbg .cbr:first-of-type{border-top:0}
 .cbl{display:flex;align-items:center;justify-content:space-between;gap:8px}.cbl b{font-size:14px;line-height:1.45}
 .cbsrc{font-size:11px;border-radius:99px;padding:2px 8px;white-space:nowrap;background:var(--lime2);color:var(--sub)}.cbsrc.tmp{background:var(--tmpbg);color:var(--tmp)}.cbsrc.you,.cbsrc.ans{background:var(--okbg);color:var(--ok)}.cbsrc.ex,.cbsrc.obs{background:var(--chkbg);color:var(--chk)}
@@ -3517,6 +3522,26 @@ function nsRow(k){const s=st(),o=P[cur].fields[k],x=s.f[k];if(!o||!x||o.min==nul
 const NS_SRC={ex:'実績',you:'あなた',ans:'答え',tmp:'仮',est:'推定',obs:'実測',calc:'計算'};
 const NS_KEY={a:['seats','price','turns','days'],d:['seats','price','turns','days'],t:['price','peak','off','days'],c:['price','util','dur','days'],b:['seats','price','turns','days']};
 /* 計算のもと：全部の数字を、同じ形の行で */
+/* お金の流れ（2026-11-29）：計算のもとの一番上に、売上から引いていく順で内訳を1枚に出す。
+   「家賃を払う前に残る額」が、どの数字からいくら引かれて出ているかを、行ごとに金額で見せる。行を押すと、その数字の所へ移る。
+   松尾さん 11/29「家賃に使える費用が20.7万しか出てこない。スタッフの費用を変えなきゃいけないのかな。計算の設定がすごくわかりにくい」 */
+function cbFlow(){if(cur==='b')return '';const s=st(),r=calc(),f=r.f,ow=s.ow,tmp=k=>s.f[k]&&s.f[k].src==='tmp';
+ const sl=salesLines(r).map(l=>slTxt(l,' × ',true)).join('<br>');
+ const boss=ow?(ow.work?(ow.pay||0):(ow.mgr||0)):(f.keep||0),left=ow?(ow.left||0):0;
+ const staffTxt=cur==='a'?(f.extra?`${f.extra}人 × ${f.staffH}時間 × ${f.wage.toLocaleString()}円 × ${f.days}日`:'あなた以外に立つ人はなし'):'';
+ const lab=[];if(!ow||!ow.work)lab.push(ow?`店長 ${man(boss)}`:`あなたの取り分 ${man(boss)}`);if(r.labor||cur==='a')lab.push(`スタッフ ${man(r.labor)}${staffTxt?`（${staffTxt}）`:''}`);
+ const peopleSum=((!ow||!ow.work)?boss:0)+r.labor,stfTmp=cur==='a'&&(tmp('extra')||tmp('staffH')||tmp('wage'));
+ const row=(sign,t,v,sub,go,isTmp)=>`<button class="cbfr" data-cbgo="${go}"><span class="sg">${sign}</span><span class="tx"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span><span class="v">${man(v)}</span>${isTmp?'<span class="cbsrc tmp">仮</span>':''}<i>›</i></button>`;
+ return `<div class="cbflow" id="cbflow"><div class="cbh">お金の流れ（1か月）</div>
+ ${row('','月の売上',r.sales,sl,cur==='c'&&memOn()?'members':(P[cur].fields.seats?'seats':'price'),false)}
+ ${row('−','材料',r.cost,`売上の${f.costRate}%`,'costRate',tmp('costRate'))}
+ ${row('−','人件費',peopleSum,lab.join('<br>＋ '),(!ow||!ow.work)?'own':'extra',stfTmp)}
+ ${ow&&ow.work?row('−','あなたの給料',boss,boss?'':'まだ入れていません（引かずに計算）','own',false):''}
+ ${row('−','光熱費など',r.other,`売上の${f.otherRate}%`,'otherRate',tmp('otherRate'))}
+ ${row('−','借入の返済',f.loan,'','loan',tmp('loan'))}
+ ${left?row('−','お店に残したい額',left,'','own',false):''}
+ <div class="cbft"><span>＝ 家賃を払う前に残る額</span><b>${man(r.cap)}</b></div>
+ <p class="cbn">行を押すと、その数字の所へ移ります。「仮」は、まだあなたの数字に替えていない所です。</p></div>`}
 function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=cur==='a'||cur==='d';
  const pp=s.pp||[],pk=pp.find(x=>x.id===s.pick),w=s.wish||{},sw=w.seats&&s.f.seats&&w.seats.max>s.f.seats.v?w.seats:null;
  const grp=(id,t,ks,extra)=>{const rs=ks.map(nsRow).join('');return rs||extra?`<div class="cbg" id="cbg_${id}"><div class="cbh">${t}</div>${rs}${extra||''}</div>`:''};
@@ -3534,12 +3559,14 @@ function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=c
  openSheet(`<h3>計算のもと</h3><p class="shl">行を押すと、その数字を直せます。ここは計画の本体の数字で、すべての物件の見立てに使います。</p>
  <div class="cbstick" id="cbstick"><div class="cbsum" id="cbsum"></div></div>
  ${tmpK.length?`<button class="cbtmp" data-cbgo="${tmpK[0]}">仮置きの数字が${tmpK.length}つあります。分かった所から、あなたの数字に替えてください ›</button>`:''}
- ${place}${owG}
+ ${cbFlow()}
  ${grp('cust',bandOn()?`お客さんの入り方と売上（${n1}）`:memOn()?'会員と売上':'お客さんの入り方と売上',memOn()?['members','price','churn','visits','days','beds','dur','gap','hours','staff']:['seats','turns','price','days','util','beds','dur','gap','hours','staff','peak','peakH','off','stop','team','make','work'])}
  ${bandG}
  ${offOk()?`<div class="cbg" id="cbg_off"><div class="cbh">店内以外の売り方${s.off&&(s.off.tk||s.off.dv)?'<span class="cbnew" style="background:var(--green)">入れています</span>':''}</div><p class="cbn">持ち帰りやデリバリーで売る分です。店内と同じ日に売る計算です。売らないなら、このままで大丈夫です。</p>${offRows()}</div>`:''}
  ${grp('cost','材料と経費',['costRate','otherRate','loan'],'<button class="lk" data-x="money">借りる額は「お金」で入れる ›</button>')}
- ${grp('ppl','人',['extra','staffH','hireH','wage','labor','share'])}
+ ${owG}
+ ${grp('ppl','スタッフ',['extra','staffH','hireH','wage','labor','share'])}
+ ${place}
  ${!seatShop?grp('size','広さ',['perTsubo']):''}
  <div class="alt"><button data-ask="計算のもとの数字の決め方を相談したい">数字の決め方を、事務局に相談する</button></div>`);
  shJump();const sheet=$i('sheet'),hh=sheet.querySelector('.shh'),sk=$i('cbstick');if(hh&&sk)sk.style.top=hh.offsetHeight+'px';
@@ -3558,7 +3585,7 @@ function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=c
    lead:q==='pay'?'生活に毎月要る額です。お金の「生活費」にも使います。':q==='left'?'貯え・設備の買い替え・返済の余裕のぶん。':'',eff:v=>{const o=s.ow[q];s.ow[q]=v*10000;owSync();const h=nsEffect({});s.ow[q]=o;owSync();return h},
    set:v=>{s.ow[q]=v*10000;owSync();log(`${L}を ${v?v+'万円':'なし'} にした`)},back:()=>{cbSheet();$i('sheet').scrollTop=sc}})});
  sheet.querySelectorAll('[data-cbpk]').forEach(b=>b.onclick=()=>{const p=pp.find(x=>x.id===b.dataset.cbpk);if(!p||s.pick===p.id)return;s.pick=p.id;s.rentSeen=p.rent;delete s._noPick;log(`「${esc(p.n)}」の家賃 ${man(p.rent)} で考えることにした`);save();render();back()});
- sheet.querySelectorAll('[data-cbgo]').forEach(b=>b.onclick=()=>{const el=sheet.querySelector(`[data-ns="${b.dataset.cbgo}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('cbflash');setTimeout(()=>el.classList.remove('cbflash'),1600)}});
+ sheet.querySelectorAll('[data-cbgo]').forEach(b=>b.onclick=()=>{const el=sheet.querySelector(`[data-ns="${b.dataset.cbgo}"]`)||sheet.querySelector('#cbg_'+b.dataset.cbgo);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('cbflash');setTimeout(()=>el.classList.remove('cbflash'),1600)}});
  window.cbPrev=()=>{};
  if(focus){const el=$i('cbg_'+focus);if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),60)}}
 /* 「お店」：決めたことと数字の置き場 */
