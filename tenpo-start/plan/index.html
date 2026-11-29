@@ -2315,7 +2315,7 @@ window.statTick=statTick;window.STAT=STAT;
 function accLoad(){if(SBP)return SBP;SBP=new Promise((res,rej)=>{const go=()=>{try{SB=window.supabase.createClient(ACC.url,ACC.key,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,storageKey:'tenpo-start-auth'}});res(SB)}catch(e){SBP=null;rej(e)}};
  if(window.supabase)return go();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=go;s.onerror=()=>{SBP=null;rej(new Error('network'))};document.head.appendChild(s)});return SBP}
 const accRpc=(fn,a)=>SB.schema('api').rpc(fn,a||{}).then(r=>{if(r.error)throw r.error;return r.data});
-function accPayload(){const plan={};for(const[k,v]of Object.entries(S)){if(['_acc','_iv','_accP','_fd','_accLater'].includes(k))continue;plan[k]=v&&typeof v==='object'&&Array.isArray(v.ph)?{...v,ph:v.ph.map(x=>({id:x.id,f:x.f}))}:v}return{interview:IVS,plan}}
+function accPayload(){const plan={};for(const[k,v]of Object.entries(S)){if(['_acc','_iv','_accP','_fd','_accLater'].includes(k))continue;plan[k]=v&&typeof v==='object'&&Array.isArray(v.ph)?{...v,ph:v.ph.map(x=>({id:x.id,f:x.f}))}:v;if(plan[k]&&typeof plan[k]==='object'&&!Array.isArray(plan[k])&&('tab' in plan[k]||'_ret' in plan[k])){plan[k]={...plan[k]};delete plan[k].tab;delete plan[k]._ret}}return{interview:IVS,plan}}
 const accSig=p=>{const t=JSON.stringify(p);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h+':'+t.length};
 const accEmpty=()=>!S._u&&!Object.keys(IVS.answers).length;
 const accNice=e=>{const m=(e&&(e.message||e.error_description))||String(e||'');return /provider|Unsupported|not enabled/i.test(m)?'その方法での登録は、まだ準備中です。ほかの方法を選んでください。':/rate limit/i.test(m)?'メールの送りすぎで、少し待つ必要があります。時間をおいてください。':/too_large/.test(m)?'内容が大きすぎて、アカウントに残せませんでした。':/fetch|network/i.test(m)?'通信できませんでした。電波を確かめて、もう一度お試しください。':'うまくいきませんでした。下書きは、この端末に残っています。'};
@@ -2324,10 +2324,11 @@ function accSame(no,n){if(no&&/^TS-[A-Z0-9]{6}$/.test(no)){S._id=no;if(IVS&&IVS.
 function accTake(r){const loc={};for(const v of Object.values(S))if(v&&Array.isArray(v.ph))for(const x of v.ph)loc[x.id]=x.d;
  try{localStorage.setItem(KEY+':before-account',JSON.stringify(S))}catch(e){}try{localStorage.setItem(IV.STORAGE_KEY+':before-account',JSON.stringify(IVS))}catch(e){}
  const P2=r.plan&&typeof r.plan==='object'?r.plan:{};for(const v of Object.values(P2))if(v&&Array.isArray(v.ph))v.ph=v.ph.map(x=>({...x,d:loc[x.id]})).filter(x=>x.d);
- S=P2;if(r.interview&&r.interview.answers)IVS=r.interview;S._acc={rev:r.rev,at:Date.now()};accSame(r.consult_no,r.consults);ivSave();S._acc.sig=accSig(accPayload());
+ S=P2;if(r.interview&&r.interview.answers)IVS=r.interview;S._acc={rev:r.rev,at:Date.now(),...(r.share&&r.share.role==='member'?{shared:1}:{})};accSame(r.consult_no,r.consults);ivSave();S._acc.sig=accSig(accPayload());accBaseSet(accPayload());
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload()}
 async function accPut(base,force){const p=accPayload(),w=await accRpc('start_save',{p_interview:p.interview,p_plan:p.plan,p_consult:S._id||null,p_base_rev:base,p_force:!!force});
- if(w&&w.ok){S._acc={rev:w.rev,at:(S._acc&&S._acc.at)||Date.now(),sig:accSig(p),n:(S._acc&&S._acc.n)||0};accSame(w.consult_no,w.consults);ivSave();delete S._accP;ACCMSG=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}return w}
+ if(w&&w.removed&&S._acc&&S._acc.shared){accGone();return w}
+ if(w&&w.ok){S._acc={rev:w.rev,at:(S._acc&&S._acc.at)||Date.now(),sig:accSig(p),n:(S._acc&&S._acc.n)||0,...(S._acc&&S._acc.shared?{shared:1}:{})};accBaseSet(p);accSame(w.consult_no,w.consults);ivSave();delete S._accP;ACCMSG=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}return w}
 function accConflict(r){const d=r.updated_at?new Date(r.updated_at):null;
  openSheet(`<h3>このアカウントには、すでに計画があります</h3><p class="shl">${d?`最後に変えたのは ${d.getMonth()+1}/${d.getDate()} です。`:''}どちらを続けるか、選んでください。</p>
  <button class="btn dark" id="acc_take">アカウントの計画を開く</button><p class="emp">この端末の下書きは、控えとしてこの端末に残します。</p>
@@ -2337,14 +2338,92 @@ function accConflict(r){const d=r.updated_at?new Date(r.updated_at):null;
  document.getElementById('acc_force').onclick=()=>accPut(null,true).then(w=>{closeSheet();render();if(w&&w.ok)toast('この端末の内容を、アカウントに残しました')}).catch(e=>toast(accNice(e)));
  document.getElementById('acc_no').onclick=()=>{delete S._accP;save();closeSheet()}}
 async function accLink(){if(accBusy)return;accBusy=true;try{const r=await accRpc('start_get'),p=accPayload();
+  if(!r.exists&&r.removed&&S._acc&&S._acc.shared){accGone();return}
   if(!r.exists){const w=await accPut(null,false);if(w&&w.ok){closeSheet();render();toast('登録できました。この計画は、アカウントに残っています')}else if(w&&w.conflict)accConflict(w)}
   else if(S._acc&&S._acc.rev===r.rev){accSame(r.consult_no,r.consults);ivSave();save();delete S._accP;accBusy=false;await accSync();return}
   else if(accEmpty()||(S._acc&&r.rev>S._acc.rev&&S._acc.sig===accSig(p)))accTake(r);
-  else accConflict(r)}
+  else if(!(await accMergePush(r)))accConflict(r)}
  catch(e){ACCMSG=accNice(e);if(S._accP){delete S._accP;save();toast(ACCMSG)}}finally{accBusy=false}}
 async function accSync(){if(!S._acc||!ACCU||accBusy)return;const p=accPayload();if(accSig(p)===S._acc.sig)return;accBusy=true;
- try{const w=await accPut(S._acc.rev,false);if(w&&w.conflict){const r=await accRpc('start_get');accConflict(r)}}catch(e){ACCMSG=accNice(e)}finally{accBusy=false}}
+ try{const w=await accPut(S._acc.rev,false);if(w&&w.conflict){const r=await accRpc('start_get');if(!r.exists&&r.removed&&S._acc.shared){accGone();return}if(!(await accMergePush(r)))accConflict(r)}}catch(e){ACCMSG=accNice(e)}finally{accBusy=false}}
 window.accSched=()=>{if(S._acc&&ACCU){clearTimeout(accT);accT=setTimeout(accSync,2500)}};
+/* ---- 同じお店の計画を、いっしょに使う（2026-11-29・tenpo-os box-start v0.3）----
+   ・持ち主が「あなたの登録」で招待のリンクを作る。開いた人は、自分のアカウントでログインすると、同じ計画を読める・書ける
+   ・2人が別々に直した時は、最後にそろった中身（ACCBASE）と比べて、変えた所だけを合わせ直してから残す。
+     同じ所を2人が変えた時は、相手（先に残した方）を残し、そのことを知らせる。物件などの一覧は、1件ずつ合わせる
+   ・外された・抜けた・お店が閉じた時は、端末に残った写しを、自分の計画として登録し直さない */
+const ACCBASE='tenpo-start:acc-base',JOINK='tenpo-start:join',ACCNOTE='tenpo-start:acc-note';
+function accBaseSet(p){try{localStorage.setItem(ACCBASE,JSON.stringify(p))}catch(e){try{localStorage.removeItem(ACCBASE)}catch(_){}}}
+const accEq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),accObj=x=>x&&typeof x==='object'&&!Array.isArray(x),accIds=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==='object'&&x.id!=null);
+function accMergeList(l,b,v,notes,key){const B=new Map((Array.isArray(b)?b:[]).filter(x=>x&&x.id!=null).map(x=>[x.id,x])),L=new Map(l.map(x=>[x.id,x])),out=[];
+ for(const x of v){const bx=B.get(x.id),lx=L.get(x.id);if(!bx){out.push(x);continue}   /* 相手が足した物 */
+  if(!lx){if(accEq(x,bx))continue;notes.push(key);out.push(x);continue}                 /* 自分が消した。相手が直していたら残す */
+  if(accEq(lx,bx)||accEq(lx,x)){out.push(x);continue}if(accEq(x,bx)){out.push(lx);continue}notes.push(key);out.push(x)}
+ const V=new Set(v.map(x=>x.id));for(const x of l){if(V.has(x.id))continue;const bx=B.get(x.id);if(!bx)out.push(x);else if(!accEq(x,bx)){notes.push(key);out.push(x)}}   /* 自分が足した物。相手が消した物は、自分が直していたら残す */
+ return out}
+function accMergeObj(l,b,v,notes,deep){const out=JSON.parse(JSON.stringify(v||{}));b=b||{};l=l||{};
+ for(const k of new Set([...Object.keys(l),...Object.keys(b)])){const L=l[k],B=b[k],V=(v||{})[k];if(accEq(L,B)||accEq(L,V))continue;
+  if(accEq(V,B)){if(L===undefined)delete out[k];else out[k]=L;continue}
+  if(deep&&accObj(L)&&accObj(V)){out[k]=accMergeObj(L,accObj(B)?B:{},V,notes,deep-1);continue}
+  if((accIds(L)||accIds(V))&&Array.isArray(L)&&Array.isArray(V)&&(accIds(L)||!L.length)&&(accIds(V)||!V.length)){out[k]=accMergeList(L,B,V,notes,k);continue}
+  notes.push(k)}
+ return out}
+function accMerge(r){let base=null;try{base=JSON.parse(localStorage.getItem(ACCBASE)||'null')}catch(e){}if(!base||!base.plan||!r||!r.plan)return null;
+ const loc=accPayload(),notes=[],plan=accMergeObj(loc.plan,base.plan,r.plan,notes,2);
+ const iv=JSON.parse(JSON.stringify(r.interview||loc.interview)),bi=(base.interview&&base.interview.answers)||{},li=(loc.interview&&loc.interview.answers)||{};
+ iv.answers=accMergeObj(li,bi,(r.interview&&r.interview.answers)||{},notes,0);
+ return{plan,interview:iv,notes:[...new Set(notes)]}}
+async function accMergePush(r,tries){const m=accMerge(r);if(!m)return false;const loc={};for(const v of Object.values(S))if(v&&Array.isArray(v.ph))for(const x of v.ph)loc[x.id]=x.d;
+ try{localStorage.setItem(KEY+':before-account',JSON.stringify(S))}catch(e){}
+ const keep={};['_iv','_fd','_accLater'].forEach(k=>{if(S[k]!=null)keep[k]=S[k]});const P2=m.plan;for(const v of Object.values(P2))if(v&&Array.isArray(v.ph))v.ph=v.ph.map(x=>({...x,d:loc[x.id]})).filter(x=>x.d);
+ const sh=S._acc&&S._acc.shared,at=S._acc&&S._acc.at;S={...P2,...keep};if(m.interview&&m.interview.answers)IVS=m.interview;S._acc={rev:r.rev,at:at||Date.now(),...(sh?{shared:1}:{})};accSame(r.consult_no,r.consults);ivSave();
+ const w=await accPut(r.rev,false);
+ if(w&&w.conflict){if((tries||0)>=2)return false;const r2=await accRpc('start_get');accBaseSet({interview:r.interview,plan:r.plan});return accMergePush(r2,(tries||0)+1)}
+ if(!(w&&w.ok))return false;
+ try{localStorage.setItem(KEY,JSON.stringify(S));sessionStorage.setItem(ACCNOTE,m.notes.length?`いっしょに使っている人の変更と合わせました。同じ所を直していた${m.notes.length}か所は、相手の内容を残しています`:'いっしょに使っている人の変更と合わせました')}catch(e){}
+ location.reload();return true}
+function accNote(){try{const t=sessionStorage.getItem(ACCNOTE);if(t){sessionStorage.removeItem(ACCNOTE);toast(t)}}catch(e){}}
+function accGone(){try{localStorage.setItem(KEY+':before-account',JSON.stringify(S));[KEY,IV.STORAGE_KEY,ACCBASE].forEach(k=>localStorage.removeItem(k));sessionStorage.setItem(ACCNOTE,'このお店の計画を、いっしょに使う設定が外れました')}catch(e){}location.replace(location.pathname)}
+/* 開いている間に相手が直した分を受け取る：画面に戻った時と、いっしょに使っている間は90秒ごと。入力の途中（シートを開いている時）は待つ */
+function accPull(){if(!ACCU||!S._acc||accBusy||document.hidden)return;const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('on'))return;accLink().then(()=>{}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(accPull,400)});
+/* 開いたままの時は、勝手に読み込み直さない。相手が直したことだけ知らせて、押した時に読み込む */
+async function accPeek(){if(!ACCU||!S._acc||accBusy||document.hidden)return;try{const r=await accRpc('start_get');if(!r.exists){if(r.removed&&S._acc.shared)accGone();return}
+  if(r.rev>S._acc.rev&&S._acc.sig===accSig(accPayload())&&!accEq({interview:r.interview,plan:r.plan},accPayload()))toastBtn('いっしょに使っている人が、計画を直しました','読み込む',()=>accTake(r))}catch(e){}}
+setInterval(()=>{if(S._acc&&(S._acc.shared||S._acc.mem))accPeek()},90000);
+/* 招待のリンク（?join=番号）で開いた時 */
+const joinGet=()=>{try{return localStorage.getItem(JOINK)||''}catch(e){return ''}},joinClear=()=>{try{localStorage.removeItem(JOINK)}catch(e){}};
+function joinCatch(){const m=/[?&]join=([A-Za-z0-9]{12})(?:&|$)/.exec(location.search);if(!m)return;try{localStorage.setItem(JOINK,m[1].toUpperCase())}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function joinSheet(){openSheet(`<h3>お店の計画に、招待されています</h3><p class="shl">無料で登録（またはログイン）すると、招待した人と同じ計画を、いっしょに見たり直したりできます。</p>
+ <button class="btn dark" data-accopen="1">無料で登録して、参加する</button><button class="btn ghost" data-accopen="login">登録済みの方は、ログインして参加する</button>
+ <button class="btn ghost" id="join_no">参加しない</button><p class="emp">この端末に下書きがある時は、控えとしてこの端末に残します。</p>`);
+ document.getElementById('join_no').onclick=()=>{joinClear();closeSheet()}}
+async function accJoinRun(){const code=joinGet();if(!code||!ACCU)return false;let j;try{j=await accRpc('start_join',{p_code:code})}catch(e){toast(accNice(e));return false}
+ const st0=j&&j.state;if(st0==='joined'||st0==='already'){joinClear();delete S._accP;try{sessionStorage.setItem(ACCNOTE,`「${j.store||'お店'}」の計画に入りました`)}catch(e){}const r=await accRpc('start_get');if(r&&r.exists){accTake(r);return true}return false}
+ joinClear();if(S._accP){delete S._accP;save()}
+ const M={own:'これは、あなたのお店の招待です。ほかの人に送ってください。',has_plan:'このアカウントには、すでに自分の計画があります。招待されたお店に入るには、先に「あなたの登録」→「内容を消す」で自分の計画を消してから、もう一度リンクを開いてください。',
+  other:'すでに、ほかのお店の計画をいっしょに使っています。先に、そのお店から抜けてください。',expired:'この招待は、期限が切れています。もう一度、招待を送ってもらってください。',full:'このお店は、いっしょに使える人数がいっぱいです。',invalid:'この招待は使えません（使用済み・取り消し・番号の違い）。もう一度、招待を送ってもらってください。'};
+ if(st0==='own'){toast(M.own);return false}
+ openSheet(`<h3>参加できませんでした</h3><p class="shl">${M[st0]||M.invalid}</p><button class="btn ghost" data-act="close">閉じる</button>`);return false}
+/* あなたの登録：いっしょに使う人 */
+let SHARE=null;
+async function meShare(){const box=document.getElementById('me_share');if(!box||!ACCU||!S._acc)return;try{SHARE=await accRpc('start_members')}catch(e){SHARE=null}
+ if(!SHARE||!SHARE.exists){box.innerHTML='';return}if(S._acc){if(SHARE.role==='owner'&&SHARE.members>0)S._acc.mem=1;else delete S._acc.mem}
+ const d=x=>{const t=new Date(x);return `${t.getMonth()+1}/${t.getDate()}`};
+ if(SHARE.role!=='owner'){box.innerHTML=`<div class="grp">いっしょに使う</div><p class="shl" style="margin:0">「${esc(SHARE.store||'')}」の計画を、招待した人といっしょに使っています。直した所は、相手にも届きます。</p><button class="btn ghost" id="sh_leave">このお店の計画から抜ける</button>`;
+  let sure=0;document.getElementById('sh_leave').onclick=async e=>{if(!sure){sure=1;e.target.textContent='もう一度押すと、抜けます（計画は相手に残ります）';return}try{await accRpc('start_delete');await SB.auth.signOut().catch(()=>{})}catch(er){toast(accNice(er));return}accGone()};return}
+ const ppl=SHARE.people||[],inv=SHARE.invites||[];
+ box.innerHTML=`<div class="grp">いっしょに使う人</div><p class="shl" style="margin:0">招待した人は、自分のアカウントで、このお店の計画を見たり直したりできます。</p>
+  ${ppl.map(m=>`<div class="lrow"><div class="lm"><b>${esc(m.label||'名前なし')}</b><small>${d(m.joined_at)}から</small></div><button class="lk" data-shrm="${m.id}">外す</button></div>`).join('')}
+  ${inv.map(v=>`<div class="lrow"><div class="lm"><b>${esc(v.label||'名前なし')}</b><small>招待中・${d(v.expires_at)}まで</small></div><button class="lk" data-shcx="${v.id}">取り消す</button></div>`).join('')}
+  <div class="field" style="margin-top:10px"><label>招待する人の呼び名（なくてもよい）</label><input type="text" id="sh_label" maxlength="40" placeholder="例：かなさん"></div><button class="btn ghost" id="sh_new">招待のリンクを作る</button><div id="sh_out"></div>`;
+ document.getElementById('sh_new').onclick=async()=>{let r;try{r=await accRpc('start_invite_create',{p_label:document.getElementById('sh_label').value||null})}catch(e){toast(/full/.test(e.message||'')?'いっしょに使える人数がいっぱいです':/too_many/.test(e.message||'')?'使われていない招待が多すぎます。取り消してから作ってください':accNice(e));return}
+  const url=location.origin+location.pathname+'?join='+r.code,msg=`TENPO/START で、お店の計画をいっしょに見られるようにしました。下のリンクを開いて、登録（無料）かログインをしてください。7日以内・1回だけ使えます。\n${url}`;
+  await meShare();const o=document.getElementById('sh_out');if(!o)return;
+  o.innerHTML=`<p class="shl" style="margin:10px 0 4px">招待のリンクができました。この画面を閉じると、もう表示できません。</p><p class="emp" style="word-break:break-all">${esc(url)}</p><a class="btn" style="background:#06C755;color:#fff;text-decoration:none;display:block;text-align:center" href="https://line.me/R/share?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">LINEで送る</a><button class="btn ghost" id="sh_copy">文とリンクをコピー</button>`;
+  document.getElementById('sh_copy').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした。リンクを長押しして、コピーしてください'))}};
+ box.querySelectorAll('[data-shrm]').forEach(b=>{let sure=0;b.onclick=async()=>{if(!sure){sure=1;b.textContent='もう一度押すと、外します';return}try{await accRpc('start_member_remove',{p_id:b.dataset.shrm});toast('外しました')}catch(e){toast(accNice(e))}meShare()}});
+ box.querySelectorAll('[data-shcx]').forEach(b=>b.onclick=async()=>{try{await accRpc('start_invite_cancel',{p_id:b.dataset.shcx});toast('招待を取り消しました')}catch(e){toast(accNice(e))}meShare()})}
 /* ---- お店の置き場（2026-11-29）：登録すると「準備中のお店」が1つできる（tenpo-os box-start v0.2）。
    すでに TENPO/OS のお店のオーナーの人にだけ、今の会社の新しいお店として置くかを聞く。
    口がまだ無い時・選べる会社が無い時は、何も出さない（ほとんどの人には、何も変わらない） ---- */
@@ -2366,8 +2445,9 @@ async function accInit(){const q=location.search,back=/[?&](code|error|error_des
  try{await accLoad();const g=await SB.auth.getSession();ACCU=g&&g.data&&g.data.session?g.data.session.user:null}catch(e){ACCU=null;if(S._accP&&back)toast(accNice(e))}
  if(back)try{history.replaceState(null,'',location.pathname)}catch(e){}
  if(bad||(back&&!ACCU)){if(S._accP){delete S._accP;save()}toast('登録は完了していません。下書きは、この端末に残っています');return}
- if(!ACCU){if(S._acc)ACCMSG='ログインが切れています。もう一度ログインすると、アカウントに残せます。';if(S._acc)render();return}
- if(S._accP||S._acc)await accLink();render();if(ACCU&&S._acc)accOrgAsk()}
+ if(!ACCU){if(S._acc)ACCMSG='ログインが切れています。もう一度ログインすると、アカウントに残せます。';if(S._acc)render();if(joinGet())joinSheet();return}
+ if(await accJoinRun())return;
+ if(S._accP||S._acc)await accLink();render();if(ACCU&&S._acc)accOrgAsk();accNote()}
 function accSheet(login){const n=Object.values(IVS.answers).filter(a=>a.value!=null).length;
  openSheet(`<h3>${login?'ログインして、続きから開く':'無料で登録して、この計画を続ける'}</h3>
  <p class="shl">${login?'登録した時と同じ方法を選んでください。':'ここまでの回答と、自分で残した変更を引き継げます。空欄が多くても登録できます。'}</p>
@@ -2397,7 +2477,7 @@ if(PUB){document.addEventListener('click',e=>{const b=e.target.closest('[data-ac
   if(D.accopen){accSheet(D.accopen==='login');return}if(D.accgo){accGo(D.accgo);return}
   if(D.acclater){S._accLater=S._u?st().day:0;save();render();return}
   if(D.accout){openSheet(`<h3>ログアウトしますか</h3><p class="shl">内容は、この端末に残ります。アカウントに残した計画も消えません。</p><button class="btn dark" id="acc_out2">ログアウトする</button><button class="btn ghost" data-act="close">やめる</button>`);document.getElementById('acc_out2').onclick=accOut;return}});
- if(S._accP||S._acc||/[?&](code|error|error_description)=/.test(location.search))accInit()}
+ joinCatch();if(S._accP||S._acc||joinGet()||/[?&](code|error|error_description)=/.test(location.search))accInit();else setTimeout(accNote,400)}
 /* ===== やること（タスク管理）・開店までの道具・あなたの登録・できること（2026/11/21） ===== */
 const $i=id=>document.getElementById(id);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -2710,18 +2790,19 @@ function guideSheet(){const has=PUB?!!S._u:true;const G=[['home','ホーム','�
 function meSheet(){const s=PUB&&!S._u?null:st(),asks=s?(s.asks||[]):[];const at=S._acc&&S._acc.at?new Date(S._acc.at):null;
  openSheet(`<h3>あなたの登録</h3>
  <div class="sec"><div class="grp">登録</div>${!PUB?'<p class="emp">確認用の画面では、登録は動きません。</p>':S._acc?`<p class="shl" style="margin:0">${ACCMSG?esc(ACCMSG)+' <button class="lk" data-report-error="アカウントへの保存・再開">この不具合を知らせる</button>':'登録済みです。この計画は、アカウントに残っています。'}${at?`<br>登録した日：${at.getFullYear()}/${at.getMonth()+1}/${at.getDate()}`:''}</p>${accOrgNeed()?`<button class="nrow" data-tl="org:"><span class="nt2"><b>お店の置き場</b><small>${esc(accOrgNow())}</small></span><em>›</em></button>`:''}<button class="btn ghost" data-accout="1">ログアウト</button>`:`<p class="shl" style="margin:0">まだ登録していません。内容は、この端末のこのブラウザにだけ残っています。</p><button class="btn dark" data-accopen="1">無料で登録して、この計画を続ける</button><button class="btn ghost" data-accopen="login">登録済みの方は、ログイン</button>`}</div>
+ ${PUB&&S._acc?'<div class="sec" id="me_share"></div>':''}
  <div class="sec"><div class="grp">事務局への相談</div><ul class="rows"><li><span>相談番号</span><b>${S._id||'まだありません'}</b></li></ul>${asks.slice(-5).reverse().map(a=>`<div class="lrow"><div class="lm"><b>${esc(a.t)}</b><small>相談の文を用意した・${dLabel(a.day)}</small></div></div>`).join('')||'<p class="emp">相談の記録は、まだありません。相談は無料です。</p>'}</div>
  <div class="sec"><div class="grp">内容</div>${PUB?'<button class="nrow" data-ivopen="1" data-act2="close"><span class="nt2"><b>ヒアリングの答えを見る・直す</b></span><em>›</em></button>':''}
  <button class="nrow" data-tl="guide:"><span class="nt2"><b>TENPO/STARTでできること</b></span><em>›</em></button>
  <button class="nrow" data-tl="export:"><span class="nt2"><b>内容を書き出す</b><small>入れた内容を、1つのファイルにして手元に残す</small></span><em>›</em></button>
  ${PUB?'<button class="nrow" data-tl="wipe:"><span class="nt2"><b>内容を消す</b><small>この端末の内容と、アカウントに残した計画を消す</small></span><em>›</em></button>':''}</div>
- <button class="btn ghost" data-act="close">閉じる</button>`)}
+ <button class="btn ghost" data-act="close">閉じる</button>`);meShare()}
 function meExport(){const data={app:'TENPO/START',exportedAt:new Date().toISOString(),interview:typeof IVS!=='undefined'?IVS:null,plan:S};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`tenpo-start-${iso(new Date())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('書き出しました')}
 function meWipe(){const reg=PUB&&S._acc&&ACCU;
- openSheet(`<h3>内容を消しますか</h3><p class="shl">この端末に入っている答え・計画・メモ・写真が消えます。${S._acc?(reg?'アカウントに残した計画も消します。':'いまはログインが切れているので、アカウントに残した計画は消えません。消すには、ログインしてからもう一度お試しください。'):''}元には戻せません。</p>
+ openSheet(`<h3>内容を消しますか</h3><p class="shl">この端末に入っている答え・計画・メモ・写真が消えます。${S._acc?(reg?(S._acc.shared?'いっしょに使っているお店の計画からは、抜けます（計画は相手に残ります）。':'アカウントに残した計画も消します。いっしょに使っている人も、見られなくなります。'):'いまはログインが切れているので、アカウントに残した計画は消えません。消すには、ログインしてからもう一度お試しください。'):''}元には戻せません。</p>
  <p class="emp">先に「内容を書き出す」で、手元に残しておけます。</p><button class="btn dark" id="wipe_go" style="background:var(--bad)">消す</button><button class="btn ghost" data-act="close">やめる</button>`);
  $i('wipe_go').onclick=async()=>{$i('wipe_go').disabled=true;try{if(reg){await accRpc('start_delete');await SB.auth.signOut().catch(()=>{})}}catch(e){toast('アカウントの計画を消せませんでした。通信を確かめて、もう一度お試しください');$i('wipe_go').disabled=false;return}
-  try{[KEY,KEY+':before-account',IV.STORAGE_KEY,IV.STORAGE_KEY+':backup',IV.STORAGE_KEY+':before-account',ORGLATER].forEach(k=>localStorage.removeItem(k))}catch(e){}location.replace(location.pathname)}}
+  try{[KEY,KEY+':before-account',IV.STORAGE_KEY,IV.STORAGE_KEY+':backup',IV.STORAGE_KEY+':before-account',ORGLATER,ACCBASE,JOINK].forEach(k=>localStorage.removeItem(k))}catch(e){}location.replace(location.pathname)}}
 const HBTN=`<button class="hbtn" data-tl="me:" aria-label="あなたの登録"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.300 1.800 7.500 5.400"/></svg></button>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(b){const[a,...r]=b.dataset.tl.split(':'),v=r.join(':'),s=PUB&&!S._u?null:st();
   if(a==='me'){meSheet();return}if(a==='org'){accOrgSheet();return}if(a==='guide'){guideSheet();return}if(a==='export'){meExport();return}if(a==='wipe'){meWipe();return}if(!s)return;
