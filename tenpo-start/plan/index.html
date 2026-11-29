@@ -604,6 +604,7 @@ details.card.flow-details{padding-top:5px;padding-bottom:5px}
 .stent b{display:block;font-size:16px;margin:2px 0 4px}
 .stent .hmk{margin:0;font-size:12px;color:var(--sub);font-weight:700}
 .stent .btn{display:flex;align-items:center;justify-content:center;gap:6px}
+.nxh{padding:2px 14px}
 </style>
 </head>
 <body>
@@ -1384,11 +1385,11 @@ TABS.splice(0,TABS.length,['home','ホーム'],['place','物件'],['shop','お�
 ICON.more='<path d="M4 7h16M4 12h16M4 17h16"/>';TTL.place=['',''];TTL.more=['',''];
 function placeTab(){const s=st(),pp=s.pp||[],g=stgOf();
  const cards=[...pp].map(p=>{let j=null;try{j=cur==='b'?null:ppJudge(p)}catch(e){}return{p,j}}).sort((x,y)=>{const o=v=>!v?1:v.lv==='ok'?0:v.lv==='mid'?1:2,a=o(x.j)-o(y.j);return a||x.p.rent-y.p.rent})
-  .map(({p,j})=>`<button class="plc" data-ppopen="${p.id}"><span class="plt"><b>${esc(p.n)}</b><small>家賃 ${man(p.rent)}${p.tsubo?`・${p.tsubo}坪`:''}${p.floor?`・${esc(p.floor)}`:''}</small>${j?`<span class="plj ${j.lv}">${D1('')}${j.n.need}${j.n.unit}要る・${esc(j.head)}</span>`:''}${s.pick===p.id?'<span class="plj now">いま、この物件で計算中</span>':''}</span><i>›</i></button>`).join('');
- return `<div class="hmp"><h1>物件</h1><p>${pp.length?`候補 ${pp.length}件。続けやすい順に並べています。押すと、その物件のことが全部見られます。`:'気になる物件を入れると、その場所で1日に何人要るかと、内見で確かめることが出ます。'}</p></div>
- ${pp.length?`<div class="card plw">${cards}</div>`:''}
- <div class="alt plb"><button class="btn dark" data-mscam="1">${ic('camera')}物件の資料を撮る</button><button class="btn ghost" data-tl="tool:pp">${pp.length>1?'並べて比べる・家賃を手で入れる':'家賃を手で入れる'}</button></div>
- <div class="card">${hrow('place','このエリアの家賃','募集で見た額から、続けられる家賃を見る','data-hm="rent"',s.rentSeen?man(s.rentSeen):'')}${hrow('clock','店の前で数える','人通りと入る人を数えて、計画に入れる','data-act="meas"',(s.meas||[]).length?(s.meas||[]).length+'回':'')}${hrow('who','内装会社に、内見へ来てもらう文','入れた内容から文ができます','data-sv="naiso"')}${g==='apply'||g==='contract'?hrow('check','契約の前に確かめること','用途・営業できる時間・出る時の決まりなど','data-stga="1"'):''}</div>`}
+  .map(({p,j})=>`<button class="plc" data-nx="open:${p.id}"><span class="plt"><b>${esc(p.n)}${p.smp&&!/^見本/.test(p.n)?' <span class="tag">見本</span>':''}</b><small>毎月 ${(p.pend||[]).length&&p.rentLo!=null&&p.rentLo<p.rent?'約':''}${man(p.rent)}${p.tsubo?`・${p.tsubo}坪`:''}${p.floor?`・${esc(p.floor)}`:''}${(p.pend||[]).length?'・要確認あり':''}</small>${p.vday===todayStr()?'<span class="plj now">今日、内見する</span>':''}${j?`<span class="plj ${j.lv}">${D1('')}${j.n.need}${j.n.unit}要る・${esc(j.head)}</span>`:''}${s.pick===p.id?'<span class="plj now">いま、この物件で計算中</span>':''}</span><i>›</i></button>`).join('');
+ return `<div class="hmp"><h1>物件</h1><p>${pp.length?`候補 ${pp.length}件。続けやすい順に並べています。押すと、その物件で次にすることが見られます。`:'気になる物件を入れると、その場所で1日に何人要るかと、内見で確かめることが出ます。'}</p></div>
+ ${nxHomeRow()}${pp.length?`<div class="card plw">${cards}</div>`:''}
+ <div class="alt plb"><button class="btn dark" data-mscam="1">${ic('photo')}物件の資料から足す</button><button class="btn ghost" data-tl="tool:pp">${pp.length>1?'並べて比べる・手で入れる':'家賃を手で入れる'}</button></div>
+ <div class="card">${hrow('place','このエリアの家賃','募集で見た額から、続けられる家賃を見る','data-hm="rent"',s.rentSeen?man(s.rentSeen):'')}${hrow('clock','店の前で数える','人通りと入る人を数えて、計画に入れる','data-act="meas"',(s.meas||[]).length?(s.meas||[]).length+'回':'')}${hrow('who','内装会社に、内見へ来てもらう文','入れた内容から文ができます','data-sv="naiso"')}${g==='apply'||g==='contract'?hrow('check','契約の前に確かめること','用途・営業できる時間・出る時の決まりなど','data-stga="1"'):''}</div>${kanso('物件')}`}
 function moreTab(){const s=st(),L=x=>(s[x]||[]).length,food=cur!=='c';
  const grp=(t,rows)=>`<div class="mgp"><p class="mgt">${t}</p><div class="card">${rows}</div></div>`;
  return `<div class="hmp"><h1>その他</h1><p>開店までの準備や、あとで使う物をまとめています。</p></div>
@@ -1399,7 +1400,7 @@ function moreTab(){const s=st(),L=x=>(s[x]||[]).length,food=cur!=='c';
  ${grp('人とお金のやり取り',hrow('who','連絡先と、やり取り','だれに何を頼んでいるか','data-tl="tool:ct"',L('ct')?L('ct')+'件':'')+hrow('who','頼むときの文','内装会社・公庫・税理士・募集など','data-svl="1"')+hrow('yen','公庫に出す計画の下書き','入れた内容から、下書きができます','data-sv="kouko"')+hrow('yen','税理士への相談','相談の文ができます','data-sv="zeiri"'))}
  ${grp('開店したあと',hrow('chart','最初の1か月の振り返り','実際の数字と計画の違いを見る','data-actsh="1"')+hrow('flag','開店したあとへ','引き継げる内容','data-tl="tool:os"'))}
  ${grp('あなたとこのアプリ',hrow('ans','ヒアリングの答えを見る・直す','直しても、入れた内容は残ります','data-ivopen="1"')+hrow('check','このアプリでできること','画面ごとの使い方','data-tl="guide:"')+hrow('ask','不具合・改善要望','事務局に送る・返事を見る','data-report-open'))}`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ppopen]');if(!b)return;const s=st();s._ppOpen=b.dataset.ppopen;ppSheet()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ppopen]');if(!b)return;nxOpen(b.dataset.ppopen)});
 
 /* ===== シート ===== */
 /* 下から上がる画面：題は上に残り、中身だけが動く。同じ題のまま開き直した時は、読んでいた位置を保つ。題のあたりを下へ引くと閉じる */
@@ -2536,8 +2537,8 @@ function actSheet(){const s=st(),a=s.act||{},f=vals(),u=cur==='c'?'件':cur==='t
 function stgTop(){const s=st(),g=stgOf(),c=STGC[g],L=x=>(s[x]||[]).length,food=cur!=='c',k=s.k||{},rc0=roadCount(),pk=(s.pp||[]).find(x=>x.id===s.pick);let b='';
  if(g==='idea'){const R=hmState().R;
   b=`<div class="card stgc"><p class="hmk">あなたのお店</p><b class="stgb">${R.concept[1]}</b>${k.must?`<p class="stgq">「${esc(k.must)}」</p>`:'<p class="lead">だれに、どんな時間を過ごしてほしいですか？</p>'}<div class="alt"><button data-mustw="1">${k.must?'言葉を直す':'思いを言葉にする'}</button><button data-hm="area:concept">お店の形を見る</button></div></div>
-  <div class="card stgc"><p class="hmk">気になる物件</p>${L('pp')?`<b class="stgb">${L('pp')}件</b>`:'<b class="stgb">まだありません</b><p class="lead">募集で見た家賃だけでも試せます。</p>'}<button class="btn dark" data-tl="tool:pp">${L('pp')?'物件の比較を開く':'募集を1つ入れてみる'}</button><button class="btn ghost" data-mscam="1">物件の資料を撮る・選ぶ</button></div>${moneyRough()}`}
- if(g==='search')b=`<div class="card">${hrow('files','物件の資料を撮る・選ぶ','家賃と広さを読み取って、そのまま比較に足します','data-mscam="1"')}${hrow('place','物件の比較と、この場所での形','物件を入れると、1日に何人要るかと、試せる案が出ます','data-tl="tool:pp"',L('pp')?L('pp')+'件':'')}${hrow('clock','店の前で数える','人通りと入る人を数えて、見込みを確かめる','data-act="meas"',L('meas')?L('meas')+'回':'')}${hrow('who','内装会社に、内見へ来てもらう','その時に送る文ができます','data-sv="naiso"')}</div>${k.must?`<div class="card soft"><p class="hmk">物件を見る時の軸</p><p class="stgq">「${esc(k.must)}」</p></div>`:''}${homeCalcCard()}`;
+  <div class="card stgc"><p class="hmk">気になる物件</p>${L('pp')?`<b class="stgb">${L('pp')}件</b>`:'<b class="stgb">まだありません</b><p class="lead">募集で見た家賃だけでも試せます。</p>'}${L('pp')?`<button class="btn dark" data-tab="place">物件を見る</button><button class="btn ghost" data-mscam="1">物件の資料から足す</button>`:`<button class="btn dark" data-mscam="1">物件の資料から足す</button><p class="ftn">写真・スクリーンショット・PDF・募集の文から、家賃と広さを読み取ります。</p>`}</div>${moneyRough()}`}
+ if(g==='search')b=`${nxHomeRow()}<div class="card">${hrow('files','物件の資料から足す','写真・撮影・PDF・募集の文から、家賃と広さを読み取ります','data-mscam="1"')}${hrow('place','物件の比較と、この場所での形','物件を入れると、1日に何人要るかと、試せる案が出ます','data-tl="tool:pp"',L('pp')?L('pp')+'件':'')}${hrow('clock','店の前で数える','人通りと入る人を数えて、見込みを確かめる','data-act="meas"',L('meas')?L('meas')+'回':'')}${hrow('who','内装会社に、内見へ来てもらう','その時に送る文ができます','data-sv="naiso"')}</div>${k.must?`<div class="card soft"><p class="hmk">物件を見る時の軸</p><p class="stgq">「${esc(k.must)}」</p></div>`:''}${homeCalcCard()}`;
  if(g==='apply')b=`<div class="card">${pk?`<p class="hmk">申し込む物件</p><b class="stgb">${esc(pk.n)}　家賃 ${man(pk.rent)}</b>`:'<p class="lead">申し込む物件を、物件の比較で選んでください。</p>'}${hrow('check','契約の前に確かめること','用途・営業できる時間・出る時の決まりなど','data-stga="1"',pk&&pk.pre?Object.values(pk.pre).filter(Boolean).length+'件 済み':'')}${hrow('yen','この物件での開業資金と、借りる額','合計と、公庫に相談する時の目安','data-x="money"')}${hrow('who','工事の見積もりを取る','内装会社に送る文ができます','data-sv="naiso"')}</div>`;
  if(g==='contract')b=`<div class="card">${hrow('check','手続き','保健所・消防署・税務署など。順番と期限','data-tab="road"',`${rc0[0]}/${rc0[1]}`)}${hrow('who','工事の見積もり','お金の中で、項目ごとに並べて選ぶ','data-tl="tool:qt"',L('qt')?L('qt')+'件':'')}${hrow('yen','月ごとの支払いの予定','いつ、いくら出ていくか','data-tl="tool:pay"')}</div>${buildSteps()}`;
  if(g==='prep')b=prepList();
@@ -2897,7 +2898,7 @@ function pfSheet(id){const s=st(),p=(s.pp||[]).find(x=>x.id===id);if(!p){ppSheet
  <div class="card pfc"><p class="hmk">あなたの希望どおりにやると</p><p class="pfh">${hope||esc(P[cur].biz)}</p>
  <h2 style="font-size:19px;line-height:1.5;margin:6px 0 4px">${ic('people')}必要な${memOn()?'会員数':u==='件'?'件数':'来店人数'}　<b>${D1('に')}${n.need}${u}</b></h2>
  <p class="lead">${pfSeatShop()&&f.seats?`${f.seats}席だと、1日${tn}回転です。`:''}いまの見込みは${D1('')}${n.have}${u}。${ok?`毎月 ${man(n.gap)} 残る計算です。（仮）`:`毎月 ${man(-n.gap)} 足りません。（仮）`}</p>
-  </div>${ppCmp(p,1)}${nxCmp(p)}${nxCard(p)}${nx2Card()}
+  </div>${ppCmp(p,1)}${pfSeenLine(p)}${nxCmp(p)}${nxCard(p)}${nx2Card()}
  ${trial}${other}
  ${ok?`<div class="card"><h2>希望どおりで、届く計算です</h2><p class="lead">次は、${D1('')}${n.have}${u}という見込みが本当かを確かめます。</p><button class="btn ghost" data-act="meas">店の前で数える</button></div>`
   :opts.length?`<div class="card"><h2>この物件で試せる案</h2><p class="lead">どれも、この物件だけで試せます。元の希望は変わりません。合わない案は「この物件では見送る」で外せます。</p>
@@ -3114,6 +3115,10 @@ function nxAsks(p){const o=nxPlan(),a=p.ai||{},out=[],add=(s,q)=>{if(!out.some(x
   if(fl!=null&&fl!==1)add('看板を出せる場所','看板は、通りから見える場所に出せますか。');
   if(!out.length)ppChecks(p).forEach(x=>add(x,`${x}について教えてください。`));
   return out.slice(0,6)}
+/* ホーム・物件タブの先頭：いま見ている物件の「次にすること」へ1行で */
+function nxHomeRow(){const pp=(st().pp||[]).filter(x=>!x.smp);if(!pp.length)return '';const t=todayStr(),p=pp.find(x=>x.vday===t)||[...pp].sort((a,b)=>(b.at||0)-(a.at||0))[0];
+  const vis=p.vday===t,sub=vis?'今日の内見で見ること':p.seen&&!p.seenDone&&condOn()?'内見のあと、考えが変わった所を残す':`不動産会社に確かめること ${nxAsks(p).length}件`;
+  return `<div class="card nxc nxh">${hrow(vis?'flag':'file',`「${esc(p.n)}」で次にすること`,sub,`data-nx="open:${p.id}"`)}</div>`}
 /* 内見の当日に、現地で見ること */
 function nxSite(p){const a=p.ai||{},o=nxPlan(),fl=a.floor_num!=null?a.floor_num:pfFloorNum(p.floor),L=[];
   if(fl!=null&&fl>=2)L.push('通りから、入口や看板が見えるか（2階より上）','階段・エレベーターの入りやすさ');if(fl!=null&&fl<0)L.push('通りから、地下の入口が見えるか');
@@ -3463,8 +3468,7 @@ function rentSheet(){const s=st(),f=vals(),pp=s.pp||[],ts=(cur==='a'||cur==='d')
  openSheet(`<h3>考える場所の家賃</h3><p class="shl">家賃は場所でほぼ決まります。ここで決めた家賃で、「1日に何人要るか」と「要るお金」を計算します。</p>
  <div class="rsres" id="rs_res"></div>
  ${pp.length?`<div class="grp">候補の物件から選ぶ</div>${pp.map(p=>`<button class="rsc ${sel&&sel.id===p.id?'on':''}" data-rsp="${p.id}"><span class="rsr"></span><span class="rst"><b>${esc(p.n)}</b><small>家賃 ${man(p.rent)}${p.tsubo?'・'+p.tsubo+'坪':''}</small></span>${mini(p)}</button>`).join('')}`:''}
- <button class="btn ghost rscam" id="rs_cam"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${pp.length?'物件の資料を撮って、候補に足す':'物件の資料を撮って、家賃を読み取る'}</button>
- <input type="file" id="rs_in" accept="image/*" capture="environment" hidden>
+ <button class="btn ghost rscam" id="rs_cam"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${pp.length?'物件の資料から、候補に足す':'物件の資料から、家賃を読み取る'}</button>
  <div class="grp">${pp.length?'まだ決めずに、見た額で考える':'まだ物件がない時は、見た額で考える'}</div>
  <div class="rsman ${sel&&!sel.id?'on':''}"><div class="rsstep"><button data-rsd="-1">−1万</button><span><input id="rs_v" type="number" inputmode="decimal" placeholder="例：15" value="${sel&&!sel.id?Math.round(sel.v/1000)/10:''}"><i>万円</i></span><button data-rsd="1">＋1万</button></div><small>共益費込み・税込みの月額</small>
  <details><summary>見た額の決め方</summary><p>募集サイトで、開きたいエリア${ts?`と、${ts}坪前後（${f.seats}席を${f.perTsubo}席/坪で置いた広さ）`:''}で探します。3〜5件見て、真ん中あたりの額を入れてください。アプリは相場を出しません。</p></details></div>
@@ -3477,7 +3481,7 @@ function rentSheet(){const s=st(),f=vals(),pp=s.pp||[],ts=(cur==='a'||cur==='d')
  const man2=()=>{const v=+$i('rs_v').value;sel=v>0?{v:Math.round(v*10000)}:null;document.querySelectorAll('#sheet [data-rsp]').forEach(x=>x.classList.remove('on'));document.querySelector('#sheet .rsman').classList.toggle('on',!!sel);res()};
  $i('rs_v').oninput=man2;
  document.querySelectorAll('#sheet [data-rsd]').forEach(b=>b.onclick=()=>{const v=(+$i('rs_v').value||(curRent()?Math.round(curRent()/1000)/10:0))+(+b.dataset.rsd);$i('rs_v').value=Math.max(0,Math.round(v*10)/10)||'';man2()});
- $i('rs_cam').onclick=()=>$i('rs_in').click();$i('rs_in').onchange=e=>msStart([...e.target.files]);
+ $i('rs_cam').onclick=()=>ppSheet();
  $i('rs_ok').onclick=()=>{if(!sel)return;if(sel.id){const p=pp.find(x=>x.id===sel.id);s.pick=p.id;s.rentSeen=p.rent;log(`「${esc(p.n)}」の家賃 ${man(p.rent)} で考えることにした`)}else{delete s.pick;s.rentSeen=sel.v;log(`募集で見た家賃を${man(s.rentSeen)}と入れた`)}
   s.tab='home';s.area='viable';s._viaSeen=1;save();closeSheet();window.scrollTo(0,0);render()};
  if($i('rs_no'))$i('rs_no').onclick=()=>{delete s.rentSeen;delete s.pick;s._noPick=1;save();closeSheet();render()};
@@ -3533,10 +3537,8 @@ function pickSync(){const s=st(),pp=s.pp||[];/* 2026-11-26 段階は本人が変
 
 
 
-/* ホームから、すぐマイソクを撮る・選ぶ（物件の比較を開かずに） */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mscam]');if(!b)return;e.preventDefault();let i=document.getElementById('ms_g');
- if(!i){i=document.createElement('input');i.type='file';i.accept='image/*,application/pdf';i.multiple=true;i.hidden=true;i.id='ms_g';document.body.appendChild(i);i.onchange=ev=>{const f=[...ev.target.files].slice(0,3);i.value='';msStart(f)}}
- i.click()},true);
+/* ホーム・物件タブの「物件の資料を撮る・選ぶ」：11/29 から、物件追加の画面（写真から選ぶ・資料を撮る・PDF・募集文・見本）を開く */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mscam]');if(!b)return;e.preventDefault();e.stopPropagation();ppSheet()},true);
 </script>
 <style>#plan-save-error{position:fixed;top:0;left:0;right:0;z-index:8001;background:#fff0df;color:#48291b;padding:8px 12px;text-align:center}#plan-save-error button{color:inherit;text-decoration:underline}</style>
 <!-- features/ask/ask.js (outta-inc/tenpo-os), embedded for the one-file START worker. -->
