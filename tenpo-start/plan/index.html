@@ -2463,7 +2463,7 @@ function joinSheet(){openSheet(`<h3>お店の計画に、招待されていま�
 async function accJoinRun(){const code=joinGet();if(!code||!ACCU)return false;let j;try{j=await accRpc('start_join',{p_code:code})}catch(e){toast(accNice(e));return false}
  const st0=j&&j.state;if(st0==='joined'||st0==='already'){joinClear();delete S._accP;try{sessionStorage.setItem(ACCNOTE,`「${j.store||'お店'}」の計画に入りました`)}catch(e){}const r=await accRpc('start_get');if(r&&r.exists){accTake(r);return true}return false}
  joinClear();if(S._accP){delete S._accP;save()}
- const M={own:'これは、あなたのお店の招待です。ほかの人に送ってください。',has_plan:'このアカウントには、すでに自分の計画があります。招待されたお店に入るには、先に「あなたの登録」→「内容を消す」で自分の計画を消してから、もう一度リンクを開いてください。',
+ const M={own:'これは、あなたのお店の招待です。ほかの人に送ってください。',has_plan:'このアカウントには、すでに自分の計画があります。招待されたお店に入るには、自分の計画を残すには、別のメールアドレスのアカウントで招待リンクを開いてください。',
   other:'すでに、ほかのお店の計画をいっしょに使っています。先に、そのお店から抜けてください。',expired:'この招待は、期限が切れています。もう一度、招待を送ってもらってください。',full:'このお店は、いっしょに使える人数がいっぱいです。',invalid:'この招待は使えません（使用済み・取り消し・番号の違い）。もう一度、招待を送ってもらってください。'};
  if(st0==='own'){toast(M.own);return false}
  openSheet(`<h3>参加できませんでした</h3><p class="shl">${M[st0]||M.invalid}</p><button class="btn ghost" data-act="close">閉じる</button>`);return false}
@@ -3284,7 +3284,12 @@ function msTextItems(t){t=String(t).replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').
   const pages=[];for(let i=0;i<lines.length&&pages.length<3;i+=per)pages.push(lines.slice(i,i+per));
   return pages.map((L,i)=>{const cv=document.createElement('canvas'),g=cv.getContext('2d');cv.width=W;cv.height=pad*2+L.length*lh;g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#111';g.font=`${fs}px sans-serif`;g.textBaseline='top';L.forEach((l,j)=>g.fillText(l,pad,pad+j*lh));return{cv,l:pages.length>1?`募集文 ${i+1}/${pages.length}`:'募集文'}})}
 /* 選ぶ。iPhoneでは「写真から選ぶ」は写真ライブラリ、「資料を撮る」はカメラが開く */
-function msPick(kind,into){document.querySelectorAll('input.mspick').forEach(x=>x.remove());const i=document.createElement('input');i.type='file';i.className='mspick';i.hidden=true;
+function msPick(kind,into){
+  if(kind==='multi'&&!ACCU){
+    openSheet('<h3>複数の物件をまとめて読み取る</h3><p class="shl">先に無料登録・ログインを済ませてから「まとめて足す」で資料を選んでください。</p><button class="btn dark" id="mb_reg">無料登録・ログインへ</button><button class="btn ghost" data-ms="back">戻る</button>');
+    $i('mb_reg').onclick=()=>accSheet();return;
+  }
+  document.querySelectorAll('input.mspick').forEach(x=>x.remove());const i=document.createElement('input');i.type='file';i.className='mspick';i.hidden=true;
   if(kind==='cam'){i.accept='image/*';i.setAttribute('capture','environment')}else if(kind==='pdf')i.accept='application/pdf,.pdf';else if(kind==='any'||kind==='multi'){i.accept='image/*,application/pdf,.pdf';i.multiple=true}else{i.accept='image/*';i.multiple=true}
   i.onchange=()=>{const f=[...i.files];i.remove();if(kind==='multi')mbStart(f);else msStart(f,into)};document.body.appendChild(i);i.click()}
 function msPasteSheet(into){openSheet(`<h3>募集文を貼り付ける</h3><p class="shl">募集ページや、不動産会社から届いたメールの文を、そのまま貼り付けてください。賃料・共益費・広さ・階などを読み取ります。</p>
@@ -3416,7 +3421,7 @@ function msConfirm(d,ths,left,note,into,smp,mb){const s=st(),P0=into?(s.pp||[]).
   <div class="f2"><div class="field ${AI.tsubo==null||(ux('area_tsubo')&&ux('area_m2'))?'msu':''}"><label for="mc_t">広さ（坪）</label><input id="mc_t" type="number" inputmode="decimal" value="${V.tsubo!=null?V.tsubo:''}">${d.area_m2!=null?`<small class="msm">${d.area_m2}㎡</small>`:''}</div><div class="field ${ux('floor')}"><label for="mc_f">階</label><input id="mc_f" value="${esc(V.floor||'')}"></div></div>
   ${d.use||d.heavy&&d.heavy!=='不明'?`<p class="ppm">用途：${esc([d.use,d.heavy&&d.heavy!=='不明'?'重飲食'+d.heavy:''].filter(Boolean).join('・'))}</p>`:''}
   <div class="field"><label for="mc_source">共同担当者も開ける元資料リンク（任意）</label><input type="url" id="mc_source" placeholder="https://" value="${esc(listingSource(P0?.sourceUrl))}"><small>元資料の閲覧権限は、共有元で設定してください。</small></div>
-  <div class="field"><label for="mc_transfer">造作譲渡額（万円・未確認は空欄）</label><input id="mc_transfer" type="number" min="0" step="any" value="${P0?.init?.transfer!=null?P0.init.transfer/10000:''}"></div>
+  <div class="field"><label for="mc_transfer">造作譲渡額（万円・未確認は空欄）</label><input id="mc_transfer" type="number" min="0" step="any" value="${msMan(P0?.init?.transfer??(Number.isSafeInteger(d.transfer_yen)&&d.transfer_yen>=0?d.transfer_yen:null))}"></div>
   <div class="field"><label for="mc_m">気づいたこと</label><textarea id="mc_m" rows="3">${esc(P0&&P0.memo?P0.memo:[d.state&&d.state!=='不明'?d.state+(d.prev?'（前は'+d.prev+'）':''):'',d.contract&&d.contract!=='不明'?d.contract+(d.term?' '+d.term:''):'',d.amort?'償却 '+d.amort:'',(d.equip||[]).slice(0,4).join('・'),d.available?'入居 '+d.available:''].filter(Boolean).join('。'))}</textarea></div>
   ${smp?'':`<div class="grp">問い合わせ先（不動産会社）</div>
   <div class="field"><label for="mc_ag">不動産会社</label><input id="mc_ag" value="${esc(ag0.co)}" placeholder="資料に載っていれば、入ります"></div>
