@@ -649,6 +649,7 @@ details.card.flow-details{padding-top:5px;padding-bottom:5px}
 .pjdet[open]{padding-bottom:12px}
 .pjsrc{display:inline-block;margin-top:4px;font-size:12px;color:var(--sub);text-decoration:underline;overflow-wrap:anywhere}
 .pjar0 .btn{margin-top:6px}
+.rent-search table{border-collapse:collapse;width:100%;margin:12px 0;font-variant-numeric:tabular-nums}.rent-search th,.rent-search td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}.rent-search thead th{font-size:14px;color:var(--sub)}.rent-search td,.rent-search th:last-child{text-align:right}.rent-search tbody td{font-weight:700;color:var(--green)}.rent-search details{margin:12px 0}.rent-search label,.rent-search output{display:block;margin:8px 0}.rent-search input{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:16px}
 </style>
 </head>
 <body>
@@ -2169,6 +2170,46 @@ function ivFirstDone(){S._ivDone=1;ivSave();const u=ivU();if(!u){S._iv={mode:'me
  ivPlan();S._iv={mode:'first'};save();scrollTo(0,0);render()}
 /* 答えた直後の試算：来る人数を試して、家賃を払う前に毎月残る額を見る */
 function ivLow(){const s=st(),f=vals();let o={};if(cur==='a'||cur==='d')o={turns:f.turns*0.7};if(cur==='t')o={peak:f.peak*0.7,off:f.off*0.7};if(cur==='c')o=memOn()?{members:Math.round(f.members*0.7)}:{util:f.util*0.7};const b=s.band2;let old;if(b){old=b.turns;b.turns=old*0.7}const r=calc(o);if(b)b.turns=old;return r}
+/* 家賃を仮置きする段階と、物件資料で月額が分かった段階で共通の試算。 */
+function rentSearchFunds(r){
+ const owner=st().ow;
+ if(cur==='b')return r.pre;
+ // cap から引いた店主の取り分・留保を戻す。雇った店長の給与は経費に残す。
+ if(owner)return r.cap+(owner.work?owner.pay:0)+(owner.left||0);
+ return r.cap+(S._u&&S._u.keepYen!=null?r.f.keep:0);
+}
+function rentGoalText(funds,goal){
+ if(goal==null)return '';
+ const room=funds-goal;
+ return room>=0?'この目標なら、家賃・共益費は月'+yen(Math.floor(room))+'まで。':'家賃を引く前でも、目標まで月'+yen(-room)+'足りません。';
+}
+function rentSearchCard(r){
+ const s=st(),funds=rentSearchFunds(r),goal=Object.hasOwn(s,'rentSearchGoal')?s.rentSearchGoal:(S._u?.keepYen??null);
+ const rows=[100000,150000,200000].map(rent=>`<tr><th scope="row">${man(rent)}</th><td>${yen(funds-rent)}</td></tr>`).join('');
+ const assumptions=salesLines(r).map(x=>[x.band,x.days==null?'月額'+yen(x.price):'単価'+yen(x.price),x.days==null?'会員'+qn(x.n)+'人':qn(x.n)+x.unit+'／'+x.per,x.days==null?'':'月'+x.days+x.per].filter(Boolean).join('・')).join(' ／ ');
+ return `<section class="card rent-search"><h2>${ic('place')}どの家賃なら探せそう？</h2>
+ <p class="lead">共益費込みの家賃を3通り仮置きした月の試算です。</p>
+ <table><thead><tr><th scope="col">家賃の例</th><th scope="col">月に残るお金</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="ivv">試算の前提（仮を含む）　${esc(assumptions)}</p>
+ <details class="flow-details"${goal!=null?' open':''}><summary>月に残したい額から逆算する</summary>
+ <label for="rent-goal">手元に残したい額（円／月）</label><input id="rent-goal" type="number" inputmode="numeric" min="0" step="1" placeholder="未定" value="${goal??''}">
+ <output id="rent-goal-result" for="rent-goal" aria-live="polite">${rentGoalText(funds,goal)}</output></details>
+ <button class="btn ghost" data-ms="open">${ic('photo')}物件の資料を入れる</button></section>`;
+}
+document.addEventListener('input',e=>{
+ const input=e.target;if(input.id!=='rent-goal')return;
+ const out=document.getElementById('rent-goal-result');
+ if(!input.validity.valid){out.textContent='0円以上の整数を入れてください。';return}
+ const goal=input.value===''?null:input.valueAsNumber;
+ st().rentSearchGoal=goal;save();out.textContent=rentGoalText(rentSearchFunds(calc()),goal);
+});
+function rentListingBalance(p){
+ if(!condOn()||!(p.rent>0))return '';
+ const funds=rentSearchFunds(calc()),pending=p.pend||[],lo=p.rentLo??p.rent;
+ const balance=yen(funds-p.rent)+(lo<p.rent?' 〜 '+yen(funds-lo):'');
+ const unknown=pending.some(k=>['cnone','cunread'].includes(k));
+ return `<div class="fr"><span>この物件で月に残るお金<small>${unknown?'共益費の未確認分を除く概算':'家賃・共益費を引いた試算'}</small></span><b>${balance}</b></div>`;
+}
 function ivFirst(){const s=st(),f=vals(),r=calc(),lo=ivLow(),u=S._u||{},[n1,n2]=bandNm(),F=P[cur].fields,b=s.band2;
  const tg=a=>a?'<span class="ftg a">あなたの答え</span>':'<span class="ftg t">仮</span>',ans=k=>s.f[k]&&['ans','you','ex'].includes(s.f[k].src);
  const fst=(k,lb,n,un)=>`<div class="fstep"><span class="lb">${lb}</span><button data-fst="${k}:-1" aria-label="減らす">−</button><span class="n">${n}${un}</span><button data-fst="${k}:1" aria-label="増やす">＋</button></div>`;
@@ -2185,6 +2226,7 @@ function ivFirst(){const s=st(),f=vals(),r=calc(),lo=ivLow(),u=S._u||{},[n1,n2]=
  const ow=s.ow,mgr=ow?!ow.work:f.keep>0;
  const countLabel=memOn()?'会員数':cur==='t'?'会計件数':'来店人数';
  return header()+`<div class="wrap fade">${planSteps(1)}
+ ${rentSearchCard(r)}
  <section class="card result-hero"><div class="ivp">${esc(P[cur].biz||'お店')}・月の試算（仮）</div>
  <h2>${ic('yen')}家賃を払う前に残る額</h2><div class="frbig">${man(r.cap)}</div>
  <div class="result-compare"><span>${countLabel}が7割のとき</span><b>${man(lo.cap)}</b></div>
@@ -3459,6 +3501,7 @@ function pjNums(p){const n=condOn()?hmNeed(p.rent):null,ini=ppInit(p),lo=p.rentL
   return `<div class="pjn"><span>毎月の支払い<b>${lo?'約':''}${man(p.rent)}</b>${(p.pend||[]).length?'<small>合計は仮</small>':'<small>税込</small>'}</span>
   ${ratio!=null?`<span>家賃 ÷ 売上<b class="${ratio>15?'ng':ratio>10?'mid':''}">${ratio}%</b><small>目安は10%前後</small></span>`:''}
   ${n?`<span>1日に要る数<b class="${n.need>n.have?'ng':''}">${n.need}${n.unit}</b><small>見込みは${n.have}${n.unit}</small></span>`:ini?`<span>契約のときに払う額<b>${man(ini.t)}</b><small>毎月とは別</small></span>`:''}</div>
+  ${rentListingBalance(p)}
   ${(p.pend||[]).length?`<p class="nxpend">要確認：${p.pend.map(pendLabel).join('・')}</p>`:''}`}
 /* いちばん先にすること（AIの見立てがある時） */
 function pjNext(p,d){const vis=p.vday===todayStr(),nx=d.next||{},li=a=>a.length?`<ul class="pfl">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
