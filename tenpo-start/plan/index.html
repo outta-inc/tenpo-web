@@ -894,7 +894,7 @@ function hireSheet(){const s=st();s.ap=s.ap||[];const A=s.ap,f=vals();const team
  <div class="field"><label>名前</label><input id="an"></div>
  <div class="field"><label>どこから</label><div class="seg" id="af">${['Instagram','貼り紙','紹介','求人サイト','来店・電話'].map((x,i)=>`<button type="button" class="${i?'':'on'}" data-v="${x}">${x}</button>`).join('')}</div></div>
  <button class="btn dark" id="aadd">足す</button></details></div>
- <p class="ftn">応募には、1日以内に返すのがおすすめです。開店後は、TENPO/OSの採用にそのまま引き継げます。</p>
+ <p class="ftn">応募には、1日以内に返すのがおすすめです。開店時に、採用情報の移し方を事務局に相談できます。</p>
  <div class="alt"><button data-ask="採用の進め方が分からない">分からない・事務局に相談する</button></div>`);
  const re=()=>{save();render();hireSheet()};let from='Instagram';
  document.querySelectorAll('#af button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#af button').forEach(x=>x.classList.remove('on'));b.classList.add('on');from=b.dataset.v});
@@ -2169,22 +2169,23 @@ function ivCommit(status){const I=S._iv,opt=I.mode==='opt',{q}=ivCur(opt);let va
 function ivFirstDone(){S._ivDone=1;ivSave();const u=ivU();if(!u){S._iv={mode:'memo',just:1};save();scrollTo(0,0);render();return}
  ivPlan();S._iv={mode:'first'};save();scrollTo(0,0);render()}
 /* 答えた直後の試算：来る人数を試して、家賃を払う前に毎月残る額を見る */
-function ivLow(){const s=st(),f=vals();let o={};if(cur==='a'||cur==='d')o={turns:f.turns*0.7};if(cur==='t')o={peak:f.peak*0.7,off:f.off*0.7};if(cur==='c')o=memOn()?{members:Math.round(f.members*0.7)}:{util:f.util*0.7};const b=s.band2;let old;if(b){old=b.turns;b.turns=old*0.7}const r=calc(o);if(b)b.turns=old;return r}
+function ivLow(){const s=st(),f=vals();let o={};if(cur==='a'||cur==='d')o={turns:f.turns*0.7};if(cur==='t')o={peak:f.peak*0.7,off:f.off*0.7};if(cur==='c')o=memOn()?{members:Math.round(f.members*0.7)}:{util:f.util*0.7};const b=s.band2,k=cur==='t'?'orders':'turns';if(!b)return calc(o);const old=b[k];try{b[k]=old*0.7;return calc(o)}finally{b[k]=old}}
 /* 家賃を仮置きする段階と、物件資料で月額が分かった段階で共通の試算。 */
 function rentSearchFunds(r){
  const owner=st().ow;
  if(cur==='b')return r.pre;
  // cap から引いた店主の取り分・留保を戻す。雇った店長の給与は経費に残す。
- if(owner)return r.cap+(owner.work?owner.pay:0)+(owner.left||0);
+ if(owner)return r.cap+(owner.work?(owner.pay||0):0)+(owner.left||0);
  return r.cap+(S._u&&S._u.keepYen!=null?r.f.keep:0);
 }
+function rentSearchGoal(){const s=st();return Object.hasOwn(s,'rentSearchGoal')?s.rentSearchGoal:(S._u?.keepYen??null)}
 function rentGoalText(funds,goal){
  if(goal==null)return '';
  const room=funds-goal;
  return room>=0?'この目標なら、家賃・共益費は月'+yen(Math.floor(room))+'まで。':'家賃を引く前でも、目標まで月'+yen(-room)+'足りません。';
 }
 function rentSearchCard(r){
- const s=st(),funds=rentSearchFunds(r),goal=Object.hasOwn(s,'rentSearchGoal')?s.rentSearchGoal:(S._u?.keepYen??null);
+ const s=st(),funds=rentSearchFunds(r),goal=rentSearchGoal();
  const rows=[100000,150000,200000].map(rent=>`<tr><th scope="row">${man(rent)}</th><td>${yen(funds-rent)}</td></tr>`).join('');
  const assumptions=salesLines(r).map(x=>[x.band,x.days==null?'月額'+yen(x.price):'単価'+yen(x.price),x.days==null?'会員'+qn(x.n)+'人':qn(x.n)+x.unit+'／'+x.per,x.days==null?'':'月'+x.days+x.per].filter(Boolean).join('・')).join(' ／ ');
  return `<section class="card rent-search"><h2>${ic('place')}どの家賃なら探せそう？</h2>
@@ -2205,10 +2206,10 @@ document.addEventListener('input',e=>{
 });
 function rentListingBalance(p){
  if(!condOn()||!(p.rent>0))return '';
- const funds=rentSearchFunds(calc()),pending=p.pend||[],lo=p.rentLo??p.rent;
+ const funds=rentSearchFunds(calc()),goal=rentSearchGoal(),pending=p.pend||[],lo=p.rentLo??p.rent;
  const balance=yen(funds-p.rent)+(lo<p.rent?' 〜 '+yen(funds-lo):'');
  const unknown=pending.some(k=>['cnone','cunread'].includes(k));
- return `<div class="fr"><span>この物件で月に残るお金<small>${unknown?'共益費の未確認分を除く概算':'家賃・共益費を引いた試算'}</small></span><b>${balance}</b></div>`;
+ return `<div class="fr"><span>この物件で月に残るお金<small>${unknown?'共益費の未確認分を除く概算':'家賃・共益費を引いた試算'}${goal==null?'':'／目標 月'+yen(goal)}</small></span><b>${balance}</b></div>`;
 }
 function ivFirst(){const s=st(),f=vals(),r=calc(),lo=ivLow(),u=S._u||{},[n1,n2]=bandNm(),F=P[cur].fields,b=s.band2;
  const tg=a=>a?'<span class="ftg a">あなたの答え</span>':'<span class="ftg t">仮</span>',ans=k=>s.f[k]&&['ans','you','ex'].includes(s.f[k].src);
@@ -2232,7 +2233,7 @@ function ivFirst(){const s=st(),f=vals(),r=calc(),lo=ivLow(),u=S._u||{},[n1,n2]=
  <div class="result-compare"><span>${countLabel}が7割のとき</span><b>${man(lo.cap)}</b></div>
  <p class="ivv">月の売上 ${man(r.sales)}から、原価・経費・人件費・返済を引いた試算です。${mgr?'店長の給料を引いた額です。':'あなたの給料はこの中から取ります。'}</p></section>
  <div class="card"><h2>${ic('people')}${countLabel}を変えて試す</h2>${steps}
- <p class="ivv">最初の${countLabel}は仮の数字です。</p>
+ <p class="ivv">本店の実績や仮の条件をもとにした見込みです。人数を動かすと試算が変わります。</p>
  <details class="flow-details" id="first-count"><summary>${countLabel}の目安</summary><p class="lead">${note}</p></details></div>
  <details class="card flow-details" id="first-breakdown"><summary>${ic('chart')}売上・費用の内訳</summary>
  <div class="fr"><span>月の売上${lines.map(l=>`<small>${l}</small>`).join('')}</span><span class="v">${yen(r.sales)}</span></div>
@@ -2256,7 +2257,7 @@ function ivReview(){const row=q=>{const a=IVS.answers[q.id],v=ivShow(q,a);return
  const core=IV.questionsFor(IVS).filter(q=>!q.inline),optq=IV.questionsFor(IVS,{optional:true}),oa=optq.some(q=>IVS.answers[q.id]),left=core.filter(q=>!IVS.answers[q.id]).length;
  return ivHead()+`<div class="wrap fade">${ivBanner()}${face('ここまでの答え','答えと未定を、一覧にしました',`直したい所は、その行を押してください。未定のままでも残せます。${left?`まだ書いていない質問が${left}つあります。`:''}`)}
  <div class="card"><div class="kh"><h2>お店の質問</h2></div>${core.map(row).join('')}</div>
- ${oa?`<div class="card"><div class="kh"><h2>追加の質問</h2></div>${optq.map(row).join('')}</div>`:''}
+ ${oa?`<div class="card"><div class="kh"><h2>追加の質問</h2></div>${optq.filter(q=>IVS.answers[q.id]).map(row).join('')}</div>`:''}
  <button class="btn dark" data-ivfin="1">${IV.ACTIONS.finish}</button><button class="btn ghost" data-ivmore="1">${IV.ACTIONS.more}</button>
  ${S._u?'<button class="btn ghost" data-ivquit="1">変えずに、お店の画面へ戻る</button>':''}${IVFT}</div>`}
 function ivMemo(){const c=IV.calculationInput(IVS),v=id=>IV.valueOf(IVS,id),pr=v('priorities')||{},bh=v('businessHours'),wh=v('workingHours'),off=v('daysOffPerWeek'),just=S._iv&&S._iv.just;
@@ -2366,7 +2367,7 @@ function accLoad(){if(SBP)return SBP;SBP=new Promise((res,rej)=>{const go=()=>{t
 const accRpc=(fn,a)=>SB.schema('api').rpc(fn,a||{}).then(r=>{if(r.error)throw r.error;return r.data});
 function accPayload(){const plan={};for(const[k,v]of Object.entries(S)){if(['_acc','_iv','_accP','_fd','_accLater'].includes(k))continue;plan[k]=v&&typeof v==='object'&&Array.isArray(v.ph)?{...v,ph:v.ph.map(x=>({id:x.id,f:x.f}))}:v;if(plan[k]&&typeof plan[k]==='object'&&!Array.isArray(plan[k])&&('tab' in plan[k]||'_ret' in plan[k])){plan[k]={...plan[k]};delete plan[k].tab;delete plan[k]._ret}}return{interview:IVS,plan}}
 const accSig=p=>{const t=JSON.stringify(p);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h+':'+t.length};
-const accEmpty=()=>!S._u&&!Object.keys(IVS.answers).length;
+const accEmpty=()=>!S._u&&!Object.keys(IVS.answers).length&&!Object.values(S).some(v=>v?.pp?.length||v?.ph?.length);
 const accNice=e=>{const m=(e&&(e.message||e.error_description))||String(e||'');return /provider|Unsupported|not enabled/i.test(m)?'その方法での登録は、まだ準備中です。ほかの方法を選んでください。':/rate limit/i.test(m)?'メールの送りすぎで、少し待つ必要があります。時間をおいてください。':/too_large/.test(m)?'内容が大きすぎて、アカウントに残せませんでした。':/fetch|network/i.test(m)?'通信できませんでした。電波を確かめて、もう一度お試しください。':'うまくいきませんでした。下書きは、この端末に残っています。'};
 /* 相談番号と相談の回数は、アカウントに合わせる（端末ごとに別の番号・どれも1回目、にならないように。2026-11-21） */
 function accSame(no,n){if(no&&/^TS-[A-Z0-9]{6}$/.test(no)){S._id=no;if(IVS&&IVS.consultation)IVS.consultation.number=no}if(n!=null&&S._acc){S._acc.n=Math.max(S._acc.n||0,+n||0);if(IVS&&IVS.consultation)IVS.consultation.preparedCount=Math.max(IVS.consultation.preparedCount||0,S._acc.n)}}
@@ -2404,10 +2405,22 @@ window.accSched=()=>{if(S._acc&&ACCU){clearTimeout(accT);accT=setTimeout(accSync
 const ACCBASE='tenpo-start:acc-base',JOINK='tenpo-start:join',ACCNOTE='tenpo-start:acc-note';
 function accBaseSet(p){try{localStorage.setItem(ACCBASE,JSON.stringify(p))}catch(e){try{localStorage.removeItem(ACCBASE)}catch(_){}}}
 const accEq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),accObj=x=>x&&typeof x==='object'&&!Array.isArray(x),accIds=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==='object'&&x.id!=null);
+function mergeListing(local,base,remote,notes){
+ const split=row=>{
+  const listing={...row},fields={};
+  for(const k of ['mk','asked','contactState','ag','agFix','sourceUrl','try','skip','seen','vday','seenDone']){
+   if(k in listing){fields[k]=listing[k];delete listing[k]}
+  }
+  return {listing,...fields};
+ };
+ const merged=accMergeObj(split(local),split(base),split(remote),notes,0);
+ const {listing,...fields}=merged;
+ return {...listing,...fields};
+}
 function accMergeList(l,b,v,notes,key){const B=new Map((Array.isArray(b)?b:[]).filter(x=>x&&x.id!=null).map(x=>[x.id,x])),L=new Map(l.map(x=>[x.id,x])),out=[];
  for(const x of v){const bx=B.get(x.id),lx=L.get(x.id);if(!bx){out.push(x);continue}   /* 相手が足した物 */
   if(!lx){if(accEq(x,bx))continue;notes.push(key);out.push(x);continue}                 /* 自分が消した。相手が直していたら残す */
-  if(accEq(lx,bx)||accEq(lx,x)){out.push(x);continue}if(accEq(x,bx)){out.push(lx);continue}notes.push(key);out.push(x)}
+  if(accEq(lx,bx)||accEq(lx,x)){out.push(x);continue}if(accEq(x,bx)){out.push(lx);continue}if(key==='pp'){out.push(mergeListing(lx,bx,x,notes));continue}notes.push(key);out.push(x)}
  const V=new Set(v.map(x=>x.id));for(const x of l){if(V.has(x.id))continue;const bx=B.get(x.id);if(!bx)out.push(x);else if(!accEq(x,bx)){notes.push(key);out.push(x)}}   /* 自分が足した物。相手が消した物は、自分が直していたら残す */
  return out}
 function accMergeObj(l,b,v,notes,deep){const out=JSON.parse(JSON.stringify(v||{}));b=b||{};l=l||{};
@@ -2636,7 +2649,7 @@ const HML={concept:['お店の形です。分かっている所からで大丈�
 /* 1日に来る人（持ち帰りは会計の件数、サロンは予約の件数）と、1人あたりの月の売上 */
 function hmPeople(r){const f=r.f;if(cur==='a'||cur==='d')return{have:Math.round(f.seats*f.turns),unit:'人',per:f.price*f.days};if(cur==='t')return{have:Math.round(r.orders),unit:'件',per:f.price*f.days};if(cur==='c')return memOn()?{have:Math.round(f.members),unit:'人',per:f.price}:{have:Math.round(r.perDay*10)/10,unit:'件',per:f.price*f.days};return null}
 /* その家賃の場所で、あなたの取り分まで残すのに要る1日の人数 */
-function hmNeed(rent,over){if(cur==='b'||!(rent>0))return null;const r=calc(over),f=r.f,pp=hmPeople(r);if(!pp||!(pp.per>0))return null;const lv=cur==='c'&&!memOn()&&r.simul>1?(r.simul-1)/r.simul*f.share/100:0,va=1-(f.costRate+f.otherRate)/100-lv;if(va<=0)return null;const c2=(r.b2?r.b2.sales*(1-f.otherRate/100)-r.b2.cost-r.b2.add:0)+(r.off?r.off.sales*(1-f.otherRate/100)-r.off.cost-r.off.fee-r.off.add:0),ns=Math.max(0,((lv?0:r.labor1)+f.loan+f.keep+rent-c2-(r.inc||0))/va);return{r,f,need:Math.ceil(ns/pp.per),have:pp.have,unit:pp.unit,ns,per:pp.per,gap:r.cap-rent}}
+function hmNeed(rent,over){if(cur==='b'||!(rent>0))return null;const r=calc(over),f=r.f,pp=hmPeople(r);if(!pp||!(pp.per>0))return null;const lv=cur==='c'&&!memOn()&&r.simul>1?(r.simul-1)/r.simul*f.share/100:0,va=1-(f.costRate+f.otherRate)/100-lv;if(va<=0)return null;const c2=(r.b2?r.b2.sales*(1-f.otherRate/100)-r.b2.cost-r.b2.add:0)+(r.off?r.off.sales*(1-f.otherRate/100)-r.off.cost-r.off.fee-r.off.add:0),goal=rentSearchGoal(),adjust=goal==null?0:goal-(rentSearchFunds(r)-r.cap),ns=Math.max(0,((r.labor1-lv*r.sales1)+f.loan+f.keep+adjust+rent-c2-(r.inc||0))/va);return{r,f,need:Math.ceil(ns/pp.per),have:pp.have,unit:pp.unit,ns,per:pp.per,gap:r.cap-rent-adjust}}
 function hmState(){const s=st(),f=vals(),p=P[cur],rc0=roadCount(),rd=rc0[0],rn=rc0[1],m=s.m||{},mn=Object.keys(m).filter(x=>x!=='unM'&&x!=='seiM'&&m[x]>0).length,L=x=>(s[x]||[]).length,B=cur==='b',n=B?null:hmNeed(s.rentSeen);
  const R={concept:['done',`${p.biz}${f.seats&&(cur==='a'||cur==='d')?`・${(s.wish&&s.wish.seats&&s.wish.seats.max>f.seats)?`${s.wish.seats.min}〜${s.wish.seats.max}席（内見で広げた）`:`${f.seats}席`}`:''}${f.price?memOn()?`・月額${yen(f.price)}`:`・1${cur==='c'?'回':'人'}${yen(f.price)}`:''}`],
   place:B?['doing','候補の物件を、いまのお店と比べる']:s.rentSeen?['doing',`見た家賃 ${man(s.rentSeen)}${L('pp')?`・候補${L('pp')}件`:''}`]:['todo','エリアと、そこの家賃を入れる所から'],
@@ -2747,7 +2760,7 @@ function applySheet(){const s=st(),p=(s.pp||[]).find(x=>x.id===s.pick);if(!p){op
  <div class="card soft"><p class="lead" style="margin:0">契約は、あとから戻しにくい判断です。全部に印が付かなくても進めます。分からない所は、契約の前に不動産会社に聞いておくと安心です。</p></div>
  <div class="card"><div class="kh"><h2>確かめること</h2><span class="kc">済み ${dn}/${C.length}</span></div>${C.map(([id,t])=>`<div class="lrow"><button class="tdc ${p.pre[id]?'done':''}" data-appre="${id}" aria-label="確かめた"></button><button class="lm tdm" data-appre="${id}"><b class="${p.pre[id]?'tdd':''}">${esc(t)}</b></button></div>`).join('')}
  <button class="btn ghost" data-pf="ask:${p.id}">聞くことを文にする</button></div>
- <div class="card"><h2>決める前の、最後の確認</h2>${k.must?`<p class="stgq">「${esc(k.must)}」</p>`:''}${n?`<p class="lead">この物件で続けるには、${D1('に')}${n.need}${n.unit}が要ります。いまの見込みは${D1('')}${n.have}${n.unit}。${n.gap>=0?`毎月 ${man(n.gap)} 残る計算です。`:`毎月 ${man(-n.gap)} 足りません。`}（仮）</p>`:''}${ppCmp(p,1)}
+ <div class="card"><h2>決める前の、最後の確認</h2>${k.must?`<p class="stgq">「${esc(k.must)}」</p>`:''}${n?`<p class="lead">この物件で続けるには、${D1('に')}${n.need}${n.unit}が要ります。いまの見込みは${D1('')}${n.have}${n.unit}。${n.gap>=0?`毎月 ${man(n.gap)} ${rentSearchGoal()==null?'残る計算です。':'目標を上回る計算です。'}`:`毎月 ${man(-n.gap)} 足りません。`}（仮）</p>`:''}${ppCmp(p,1)}
  <div class="alt"><button data-pf="open:${p.id}">この物件の見立てを見る</button><button data-x="money">お金を見る</button></div></div>
  <button class="btn dark" data-stgmv="contract">契約した</button><button class="btn ghost" data-stgmv="search">申し込みをやめて、探し直す</button>`)}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-stg]');if(b){stgSheet();return}
@@ -2824,8 +2837,8 @@ function preSheet(){const s=st();s.pre=s.pre||{date:'',who:'',ck:{},fix:[]};cons
  const keep=()=>{p.date=$i('pre_d').value;p.who=$i('pre_w').value.trim()};
  $i('pre_fa').onclick=()=>{const t=$i('pre_f').value.trim();if(!t)return;keep();p.fix.push({t});save();preSheet()};$i('pre_s').onclick=()=>{keep();log('プレオープンの段取りを残した');save();render();closeSheet();toast('残しました')}}
 function osSheet(){const s=st();const rows=[['メニューとレシピ',(s.rc||[]).length+'品'],['採用した人',(s.ap||[]).filter(a=>a.st===3).length+'人'],['連絡先',(s.ct||[]).length+'件'],['買った物・見積もり',((s.buy||[]).length+(s.qt||[]).length)+'件'],['写真',(s.ph||[]).length+'枚']];
- openSheet(`<h3>開店したあとへ</h3><p class="shl">開店したあとは、毎日の運営（シフト・日報・在庫・売上）に仕事が移ります。ここまでに入れた内容は、TENPO/OSの運営アプリに引き継げます。</p>
- <div class="grp">引き継げる内容</div><ul class="rows">${rows.map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul>
+ openSheet(`<h3>開店したあとへ</h3><p class="shl">開店したあとは、毎日の運営（シフト・日報・在庫・売上）に仕事が移ります。準備中の店舗は事務局で確認できます。下の件数をもとに、運営アプリに移す内容を事務局と確認します。自動転記は準備中です。</p>
+ <div class="grp">移行を相談する内容</div><ul class="rows">${rows.map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul>
  <p class="emp">引き継ぎは、事務局と相談しながら進めます。開店の1か月前ごろに声をかけてください。</p><button class="btn dark" data-ask="開店後の運営アプリ（TENPO/OS）への引き継ぎを相談したい">開業の相談をする</button><button class="btn ghost" data-act="close">閉じる</button>`)}
 
 const TOOL={money:()=>moneySheet('sum'),pay:paySheet,qt:qtSheet,ct:ctSheet,pp:ppSheet,buy:buySheet,pre:preSheet,os:osSheet};
@@ -2991,12 +3004,12 @@ function ppJudge(p){if(!condOn())return null;const n=hmNeed(p.rent),tr='';if(!n)
   maxP=seatsHere&&f.turns?Math.floor(seatsHere*f.turns):null,over=n.need-n.have;
  let lv,head,sub='';
  if(maxP!=null&&n.need>maxP){lv='ng';head=`この広さでは届きません`;sub=`席は約${seatsHere}席。1日に入れるのは${maxP}${n.unit}までで、要る${n.need}${n.unit}に足りません。`}
- else if(over<=0){lv='ok';head='いまの計画で回ります'+tr;sub=`毎月 ${man(n.gap)} 残る計算です。`}
+ else if(over<=0){lv='ok';head='いまの計画で回ります'+tr;sub=`毎月 ${man(n.gap)} ${rentSearchGoal()==null?'残る計算です。':'目標を上回る計算です。'}`}
  else if(over<=Math.max(2,Math.ceil(n.have*0.15))){lv='mid';head=`あと${D1('')}${over}${n.unit}で回ります`+tr;sub=`いまの計画のままだと、毎月 ${man(-n.gap)} 足りません。`}
  else{lv='ng';head='計画を変えないと厳しい'+tr;sub=`いまの計画より${D1('')}${over}${n.unit}多く要ります。いまのままだと、毎月 ${man(-n.gap)} 足りません。`}
  let hint='';if(maxP!=null&&over>0&&n.need<=maxP&&f.seats&&seatsHere>f.seats)hint=`広さがあるので、席を増やせば届きます（約${seatsHere}席・${D1('')}${maxP}${n.unit}まで入れます。計画は${f.seats}席）。`;
  return{n,lv,head,sub,hint,seatsHere,maxP}}
-function ppInit(p){if(!p.init)return null;const a=p.init,t=(a.dep||0)+(a.key||0)+(a.brk||0)+(a.pre||0);return t>0?{t,a}:null}
+function ppInit(p){if(!p.init)return null;const a=p.init,t=(a.dep||0)+(a.key||0)+(a.brk||0)+(a.pre||0)+(a.transfer||0);return t>0?{t,a}:null}
 function ppChecks(p){const c=[...(p.chk||[])];return c.slice(0,5)}
 function ppSheet(){pickSync();save();window.__msDirty=0;const s=st();s.pp=s.pp||[];const r=cur==='b'||!condOn()?null:calc(),pp=r?hmPeople(r):null,f=r?r.f:null;
  const card=(p,demo)=>{const ut=p.tsubo?Math.round(p.rent/p.tsubo/100)*100:null,j=demo?null:ppJudge(p),ini=ppInit(p),ph=p.ph?(s.ph||[]).find(x=>x.id===p.ph):null,ck=ppChecks(p);
@@ -3006,7 +3019,7 @@ function ppSheet(){pickSync();save();window.__msDirty=0;const s=st();s.pp=s.pp||
   ${p.rentNote?`<p class="ppm">${esc(p.rentNote)}</p>`:''}
   ${j?`<div class="ppj ${j.lv}"><div class="ppjn"><span>${p.try&&(p.try.seats||p.try.lunch)?'元の希望で、この家賃を払って続けるには':'この家賃で続けるには'}</span><b>${D1(' ')}${j.n.need}${j.n.unit}</b><small>いまの計画は${j.n.have}${j.n.unit}</small></div><p><b>${j.head}</b>${j.sub}</p></div>${j.hint?`<p class="pph2">${j.hint}</p>`:''}`:''}
   ${j&&j.seatsHere?`<p class="ppm">席の目安 ${j.seatsHere}席（仮）${f&&f.seats?`・計画は${f.seats}席`:''}</p>`:''}
-  ${ini?`<p class="ppm">契約のときに払う額の目安 <b>${man(ini.t)}</b>（${[ini.a.dep?'保証金'+man(ini.a.dep):'',ini.a.key?'礼金'+man(ini.a.key):'',ini.a.brk?'仲介'+man(ini.a.brk):'',ini.a.pre?'前家賃'+man(ini.a.pre):''].filter(Boolean).join('・')}）</p>`:''}
+  ${ini?`<p class="ppm">契約・造作費の判明分 <b>${man(ini.t)}</b>（${[ini.a.dep?'保証金'+man(ini.a.dep):'',ini.a.key?'礼金'+man(ini.a.key):'',ini.a.brk?'仲介'+man(ini.a.brk):'',ini.a.pre?'前家賃'+man(ini.a.pre):'',ini.a.transfer!=null?'造作'+man(ini.a.transfer):'造作未確認'].filter(Boolean).join('・')}）</p>`:''}
   ${ck.length?`<div class="ppck"><b>内見で確かめること</b><ul>${ck.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
   ${p.memo?`<p class="ppm">${esc(p.memo)}</p>`:''}${demo||!j?'':`${ppCmp(p,0)}${pfSeenLine(p)}<button class="btn dark ppfund" data-pf="open:${p.id}">この物件の見立てを見る</button>${p.seen?'':`<button class="lk" data-pf="seen:${p.id}">この物件を内見した</button>`}`}${demo||j?'':`<button class="btn dark ppfund" data-nx="open:${p.id}">次にすることを見る</button>`}${demo?'':`<button class="btn ghost ppfund" data-ms="into:${p.id}">資料を足して読み直す</button>`}${demo?'':`<button class="btn ghost ppfund" data-fundpp="${p.id}">${s.pick===p.id?'お金で見る（いま、この物件で計算中）':'この物件で、お金を見る'}</button>`}</div></details>`};
  const open1=s.pp.length===1;
@@ -3041,9 +3054,11 @@ function pfOpenH(){const t=String((st().k||{}).hours||'').replace(/[０-９]/g,c
 function pfLunchDef(f,gap){const va=1-(f.costRate+f.otherRate)/100,lp=Math.max(1000,Math.round(f.price*0.25/100)*100),per=Math.max(100,Math.round(lp*va/100)*100),times=8,add=5000;return{lp,times,add,ppl:Math.max(1,Math.ceil((Math.max(0,-gap)+times*add)/per/times))}}
 function ppEval(p){const b=hmNeed(p.rent);if(!b)return null;const t=p.try||{},tr=t.seats?hmNeed(p.rent,{seats:t.seats}):b,f=b.f,va=1-(f.costRate+f.otherRate)/100;let lunch=null,gap=tr.gap;
  if(t.lunch){if(typeof t.lunch!=='object')t.lunch=pfLunchDef(f,b.gap);const L=t.lunch,per=Math.round(L.lp*va),month=Math.round(L.times*(L.ppl*per-L.add));lunch=Object.assign({},L,{per,month});gap+=month}
- const desc=[t.seats?`${t.seats}席`:null,lunch?`昼を月${lunch.times}回・1回${lunch.ppl}人`:null].filter(Boolean).join('・');
+ const night=t.night&&canTryNight()?t.night:null;
+ if(night)gap+=night.times*(night.people*night.price*va-night.extra);
+ const desc=[night?`夜を月${night.times}晩・1晩${night.people}人`:null,t.seats?`${t.seats}席`:null,lunch?`昼を月${lunch.times}回・1回${lunch.ppl}人`:null].filter(Boolean).join('・');
  return{b,tr,gap,lunch,tried:!!desc,desc}}
-const pfGap=g=>g>=0?`毎月 ${man(g)} 残る`:`毎月 ${man(-g)} 足りない`;
+const pfGap=g=>g>=0?`毎月 ${man(g)} ${rentSearchGoal()==null?'残る':'目標を上回る'}`:`毎月 ${man(-g)} 足りない`;
 function ppCmp(p,big){const e=ppEval(p);if(!e||!e.tried)return '';const f=e.b.f,u=e.b.unit,d=e.gap-e.b.gap;
  return `<div class="pfx"><div><small>元の希望（${pfSeatShop()?f.seats+'席・':''}${e.b.f.price?yen(f.price):''}）</small><b class="${e.b.gap>=0?'pfok':'pfng'}">${pfGap(e.b.gap)}</b>${big?`<span>${D1('の見込み ')}${e.b.have}${u}</span>`:''}</div>
  <div><small>この物件で試した形（${e.desc}）</small><b class="${e.gap>=0?'pfok':'pfng'}">${pfGap(e.gap)}</b>${big?`<span>${D1('の見込み ')}${e.tr.have}${u}${e.lunch?`＋昼1回${e.lunch.ppl}人`:''}</span>`:''}</div>
@@ -3084,11 +3099,11 @@ function pfSheet(id){const s=st(),p=(s.pp||[]).find(x=>x.id===id);if(!p){ppSheet
  const trial=t.seats||t.lunch?`<div class="pft"><b>この物件で試していること</b>${t.seats?`<p>席を${t.seats}席にして考えています。ほかの物件と計画は${f.seats}席のままです。</p>`:''}${t.lunch?pfLunchEd(p):''}<button class="lk" data-pf="untry:${p.id}">この物件での試しをやめる</button></div>`:'';
  const other=t.seats&&(s.pp||[]).some(x=>x.id!==p.id&&x.try&&x.try.seats>f.seats)&&!(pfSeatWish()&&pfSeatWish().max>=t.seats)?`<div class="pft"><p>ほかの物件でも、席を増やして試しています。席数の希望を${f.seats}〜${t.seats}席に広げますか。</p><button class="btn ghost sm" data-pf="widen:${p.id}">${f.seats}〜${t.seats}席に広げる</button></div>`:'';
  const off=Object.entries(w.no).filter(([,v])=>v);
- window.__nxId=id;openSheet(`<h3>この物件の見立て</h3>${mkSeg(p)}${pjTop(p)}${agCard(p)}${nxCmp(p)}${pfSeenLine(p)}${nx2Card()}
+ window.__nxId=id;openSheet(`<h3>この物件の見立て</h3>${mkSeg(p)}${pjTop(p)}${listingTools(p)}${agCard(p)}${nxCmp(p)}${nightTrial(p)}${pfSeenLine(p)}${nx2Card()}
  <details class="pjdet" id="pj_det" ${window.__pjDet===id?'open':''}><summary>詳しい数字と、試せる案</summary>${nxMoney(p)}
  <div class="card pfc"><p class="hmk">あなたの希望どおりにやると</p><p class="pfh">${hope||esc(P[cur].biz)}</p>
  <h2 style="font-size:19px;line-height:1.5;margin:6px 0 4px">${ic('people')}必要な${memOn()?'会員数':u==='件'?'件数':'来店人数'}　<b>${D1('に')}${n.need}${u}</b></h2>
- <p class="lead">${pfSeatShop()&&f.seats?`${f.seats}席だと、1日${tn}回転です。`:''}いまの見込みは${D1('')}${n.have}${u}。${ok?`毎月 ${man(n.gap)} 残る計算です。（仮）`:`毎月 ${man(-n.gap)} 足りません。（仮）`}</p>
+ <p class="lead">${pfSeatShop()&&f.seats?`${f.seats}席だと、1日${tn}回転です。`:''}いまの見込みは${D1('')}${n.have}${u}。${ok?`毎月 ${man(n.gap)} ${rentSearchGoal()==null?'残る計算です。':'目標を上回る計算です。'}（仮）`:`毎月 ${man(-n.gap)} 足りません。（仮）`}</p>
   </div>${ppCmp(p,1)}
  ${trial}${other}
  ${ok?`<div class="card"><h2>希望どおりで、届く計算です</h2><p class="lead">次は、${D1('')}${n.have}${u}という見込みが本当かを確かめます。</p><button class="btn ghost" data-act="meas">店の前で数える</button></div>`
@@ -3104,6 +3119,32 @@ function pfSheet(id){const s=st(),p=(s.pp||[]).find(x=>x.id===id);if(!p){ppSheet
   <button class="btn ghost" data-ms="into:${p.id}">この物件の資料を足して読み直す</button>
   <button class="btn ghost" data-pf="back:">物件の比較へ戻る</button>
   <p class="ftn">要る${u}数は、計画の金額・原価・人件費・あなたの取り分から出しています。どれも仮で、計算のもとで変えられます。</p>${kanso('この物件の見立て')}`);const dt=$i('pj_det');if(dt)dt.ontoggle=()=>{window.__pjDet=dt.open?id:null};pjEnsure(id)}
+function canTryNight(){
+ const o=nxPlan();return pfSeatShop()&&o.lunch&&!o.night&&!st().band2&&ivv('otherBand')!=='no';
+}
+const nightFields={times:['月の営業回数','晩',1,31],people:['1晩の来客','人',0,500],price:['客単価','円',1,100000],extra:['1晩の追加費用（応援・光熱費など）','円',0,1000000]};
+function nightTrial(p){
+ if(!canTryNight())return '';
+ const x=p.try?.night;
+ if(!x)return `<button class="btn ghost" data-night-toggle="${esc(p.id)}">この物件だけ夜営業も試す</button>`;
+ const e=ppEval(p);if(!e)return '';
+ const margin=x.price*(1-(e.b.f.costRate+e.b.f.otherRate)/100);
+ const baseline=e.gap-x.times*(x.people*margin-x.extra);
+ const people=margin>0?Math.max(0,Math.ceil((Math.max(0,-baseline)/x.times+x.extra)/margin)):null;
+ return `<section class="card"><h2>この物件だけ夜営業を試す</h2><p class="ftn">店主ひとりの仮条件から試します。応援を頼む日は費用に足せます。</p>${Object.entries(nightFields).map(([k,[label,unit,min,max]])=>`<div class="field"><label>${label}（${unit}）<input type="number" inputmode="numeric" min="${min}" max="${max}" data-night-id="${esc(p.id)}" data-night-key="${k}" value="${x[k]}"></label></div>`).join('')}<p>${people==null?'原価・経費の割合を確認してください。':`必要な夜の来客は1晩${people}人。月の手残りは${yen(rentSearchFunds(e.tr.r)-p.rent+e.gap-e.tr.gap)}の見込みです。`}</p><button class="btn ghost" data-night-toggle="${esc(p.id)}">夜の試算を外す</button></section>`;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-night-toggle]');if(!b||!canTryNight())return;
+ const p=(st().pp||[]).find(x=>x.id===b.dataset.nightToggle);if(!p)return;
+ p.try=p.try||{};if(p.try.night)delete p.try.night;else p.try.night={times:12,people:6,price:2500,extra:0};
+ save();pfSheet(p.id);
+});
+document.addEventListener('change',e=>{
+ const i=e.target,k=i.dataset.nightKey;if(!Object.hasOwn(nightFields,k))return;
+ const p=(st().pp||[]).find(x=>x.id===i.dataset.nightId);if(!p?.try?.night)return;
+ if(!i.value||!i.validity.valid){i.value=p.try.night[k];toast('入力範囲を確かめてください');return}
+ p.try.night[k]=i.valueAsNumber;save();pfSheet(p.id);
+});
 function pfLunchEd(p){const e=ppEval(p),L=e&&e.lunch;if(!L)return '';const row=(k,lab,v,st)=>`<div class="pfe"><span>${lab}</span><button data-pf="lun:${p.id}:${k}:-${st}" aria-label="減らす">−</button><b>${v}</b><button data-pf="lun:${p.id}:${k}:${st}" aria-label="増やす">＋</button></div>`;
  return `<p>昼も開ける形で考えています。昼の数字は仮です。直せます。</p>${row('ppl','昼1回に来る人',L.ppl+'人',1)}${row('lp','昼の1人あたり',yen(L.lp),100)}${row('times','昼を開ける回数',`月${L.times}回`,1)}${row('add','昼1回の追加の費用',yen(L.add),1000)}
  <p class="ppm">食材などを引いて1人${yen(L.per)}残る計算。昼だけで毎月 ${L.month>=0?man(L.month)+' 増える':man(-L.month)+' 減る'}。</p>${(cur==='a'||cur==='d')&&!st().band2?`<button class="btn ghost sm" data-pf="b2:${p.id}">この昼の数字を、計画にも入れる</button>`:''}`}
@@ -3131,13 +3172,22 @@ const agHas=p=>{const a=agOf(p);return !!(a.co||a.tel||a.mail)};
 const agTel=t=>String(t||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[‐－ー−―]/g,'-').replace(/[^0-9+\-]/g,'');
 const agMailOk=m=>/^[^\s@<>"'`]+@[^\s@<>"'`]+\.[A-Za-z]{2,}$/.test(String(m||''));
 const agMailto=(p,body)=>`mailto:${encodeURIComponent(agOf(p).mail).replace(/%40/g,'@')}?subject=${encodeURIComponent(`「${p.n}」について`)}&body=${encodeURIComponent(body||'')}`;
-const AG_K={tel:'電話',mail:'メール',copy:'文をコピー'};
+const AG_K={tel:'電話アプリを開いた',mail:'メールアプリを開いた',copy:'文をコピー'};
 function agLog(p,k){p.asked={at:Date.now(),k}}
-const agLast=p=>{const x=p&&p.asked;if(!x||!AG_K[x.k])return '';const d=new Date(x.at);return `<p class="agls">最後の連絡：${d.getMonth()+1}/${d.getDate()}（${AG_K[x.k]}）</p>`};
+const agLast=p=>{const x=p&&p.asked;if(!x||!AG_K[x.k])return '';const d=new Date(x.at);return `<p class="agls">最後の操作：${d.getMonth()+1}/${d.getDate()}（${AG_K[x.k]}）</p>`};
+function contactControl(p){
+ const states=['未連絡','連絡済み','返事待ち','返事あり'];
+ return `<label>連絡状況 <select data-contact-state="${esc(p.id)}">${states.map(t=>`<option ${p.contactState===t?'selected':''}>${t}</option>`).join('')}</select></label>`;
+}
+document.addEventListener('change',e=>{
+ const id=e.target.dataset.contactState;if(!id)return;
+ const p=(st().pp||[]).find(x=>x.id===id);if(!p)return;
+ p.contactState=e.target.value;log(`「${esc(p.n)}」の連絡状況を「${esc(p.contactState)}」にした`);save();
+});
 function agCard(p){if(isEx(p))return '';const a=agOf(p),tel=agTel(a.tel),hasT=tel.replace(/\D/g,'').length>=9,hasM=agMailOk(a.mail);
-  if(!agHas(p))return `<div class="card agc"><h2>${ic('who')}問い合わせ先</h2><p class="lead">不動産会社の連絡先は、まだ入っていません。資料に載っていれば、資料を足して読み直すと入ります。</p><div class="alt"><button data-ag="edit:${p.id}">連絡先を入れる</button><button data-pf="ask:${p.id}">問い合わせの文を作る</button></div>${agLast(p)}</div>`;
+  if(!agHas(p))return `<div class="card agc"><h2>${ic('who')}問い合わせ先</h2><p class="lead">不動産会社の連絡先は、まだ入っていません。資料に載っていれば、資料を足して読み直すと入ります。</p><div class="alt"><button data-ag="edit:${p.id}">連絡先を入れる</button><button data-pf="ask:${p.id}">問い合わせの文を作る</button></div>${agLast(p)}${contactControl(p)}</div>`;
   return `<div class="card agc"><h2>${ic('who')}問い合わせ先</h2><p class="agn"><b>${esc(a.co||'（会社名は入っていません）')}</b>${a.who?`<span>担当：${esc(a.who)}</span>`:''}</p>${a.tel?`<p class="agl">電話 <b>${esc(a.tel)}</b></p>`:''}${a.mail?`<p class="agl">メール <b>${esc(a.mail)}</b></p>`:''}
-  <div class="agbs">${hasT?`<a class="btn ghost" href="tel:${esc(tel)}" data-aglog="tel:${p.id}">${ic('phone')}電話する</a>`:''}<button class="btn ${hasT?'ghost':'dark'}" data-pf="ask:${p.id}">${ic(hasM?'mail':'file')}${hasM?'メールで問い合わせる':'問い合わせの文を作る'}</button></div>${agLast(p)}<button class="lk" data-ag="edit:${p.id}">連絡先を直す</button></div>`}
+  <div class="agbs">${hasT?`<a class="btn ghost" href="tel:${esc(tel)}" data-aglog="tel:${p.id}">${ic('phone')}電話する</a>`:''}<button class="btn ${hasT?'ghost':'dark'}" data-pf="ask:${p.id}">${ic(hasM?'mail':'file')}${hasM?'メールで問い合わせる':'問い合わせの文を作る'}</button></div>${agLast(p)}${contactControl(p)}<button class="lk" data-ag="edit:${p.id}">連絡先を直す</button></div>`}
 function agSheet(id,back){const s=st(),p=(s.pp||[]).find(x=>x.id===id);if(!p){ppSheet();return}const a=agOf(p);
   openSheet(`<h3>問い合わせ先</h3><p class="shl">「${esc(p.n)}」の資料に載っている、不動産会社の連絡先です。違う所は直せます。</p>
   <div class="field"><label for="ag_co">不動産会社</label><input id="ag_co" value="${esc(a.co)}" placeholder="例：○○不動産 神田店"></div>
@@ -3149,7 +3199,7 @@ function agSheet(id,back){const s=st(),p=(s.pp||[]).find(x=>x.id===id);if(!p){pp
   $i('ag_ok').onclick=()=>{const v={co:$i('ag_co').value.trim().slice(0,60),who:$i('ag_who').value.trim().slice(0,30),tel:agTel($i('ag_tel').value).slice(0,20),mail:$i('ag_mail').value.trim().slice(0,80)};
    if(v.mail&&!agMailOk(v.mail)){toast('メールの書き方を確かめてください');$i('ag_mail').focus();return}
    if(v.co||v.who||v.tel||v.mail){p.ag=v;p.agFix=1}else{delete p.ag;delete p.agFix}log(`「${esc(p.n)}」の問い合わせ先を直した`);save();render();toast('問い合わせ先を保存しました');go()}}
-document.addEventListener('click',e=>{let b=e.target.closest('[data-aglog]');if(b){const[k,id]=b.dataset.aglog.split(':'),p=(st().pp||[]).find(x=>x.id===id);if(p){agLog(p,k);log(`「${esc(p.n)}」の不動産会社に電話をかけた`);save()}return}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-aglog]');if(b){const[k,id]=b.dataset.aglog.split(':'),p=(st().pp||[]).find(x=>x.id===id);if(p){agLog(p,k);log(`「${esc(p.n)}」の電話アプリを開いた`);save()}return}
   b=e.target.closest('[data-ag]');if(!b)return;const[a,id,back]=b.dataset.ag.split(':');if(a==='edit')agSheet(id,back)});
 /* 内見のあと：考えが変わった所を1回のタップで拾う */
 function pfSeenLine(p){if(!p.seen||p.seenDone)return '';const f=vals(),t=p.try||{},sw=pfSeatWish(),mx=t.seats||(p.tsubo&&f.perTsubo?Math.round(p.tsubo*f.perTsubo):0);
@@ -3184,7 +3234,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!
 function msImg(src,max){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);res(cv)};im.onerror=()=>rej(new Error('img'));im.src=src})}
 async function msToken(){if(typeof accLoad!=='function')return null;try{await accLoad();const g=await SB.auth.getSession();return g&&g.data&&g.data.session?g.data.session.access_token:null}catch(e){return null}}
 function msWait(t){openSheet(`<h3>物件の資料を読み取っています</h3><div class="mswait"><span class="msspin"></span><p>${t}</p></div><button class="btn ghost" data-act="close">やめる</button>`)}
-const msMan=v=>v==null||v===''?'':String(Math.round(v/1000)/10);
+const msMan=v=>v==null||v===''?'':String(v/10000);
 function msName(d){if(d.name&&!/^(店舗|貸店舗|テナント|物件)/.test(d.name))return d.name+(d.floor&&!String(d.name).includes(d.floor)?' '+d.floor:'');const a=[];if(d.station)a.push(d.station+(d.walk_min?d.walk_min+'分':''));if(d.floor)a.push(d.floor);return a.join('・')||d.name||`物件${(st().pp||[]).length+1}`}
 function msChecks(d){const c=[],biz=cur,fl=d.floor_num;
  if(fl!=null&&fl!==1)c.push(fl<0?'地下：入口が通りから見えるか、看板を出せる場所':'2階より上：看板を出せる場所と、階段・エレベーターの入りやすさ');
@@ -3303,8 +3353,8 @@ function msSeg(id,opts,val){return `<div class="seg" id="${id}">${opts.map(o=>{c
 const msSegV=id=>{const b=document.querySelector(`#${id} button.on`);return b?b.dataset.v:null};
 const MS_PL={rtx:'賃料の税区分',cnone:'共益費（資料に記載なし）',cunread:'共益費の金額（読み取れず）',ctax:'共益費の税区分'};
 const pendLabel=x=>x.startsWith('diff:')?`${x.slice(5)}（資料で金額が違う）`:MS_PL[x]||x;
-function mcRead(){const n=id=>{const v=+$i(id).value;return v>0?Math.round(v*10000):0},cs=msSegV('mc_cs');
-  return{rent:n('mc_r'),rtx:msSegV('mc_rtx'),cs,com:cs==='amt'?n('mc_c'):0,ctx:cs==='amt'?msSegV('mc_ctx'):null,dep:n('mc_dep'),key:n('mc_key'),brk:n('mc_brk'),tsubo:+$i('mc_t').value||0,floor:$i('mc_f').value.trim(),n:$i('mc_n').value.trim()}}
+function mcRead(){const n=id=>{const v=+$i(id).value;return v>0?Math.round(v*10000):0},optional=id=>$i(id).value.trim()===''?null:n(id),cs=msSegV('mc_cs');
+  return{rent:n('mc_r'),rtx:msSegV('mc_rtx'),cs,com:cs==='amt'?n('mc_c'):0,ctx:cs==='amt'?msSegV('mc_ctx'):null,dep:optional('mc_dep'),key:optional('mc_key'),brk:optional('mc_brk'),tsubo:+$i('mc_t').value||0,floor:$i('mc_f').value.trim(),n:$i('mc_n').value.trim()}}
 function mcPend(v,M){const p=[];if(v.rtx==='不明')p.push('rtx');if(v.cs==='none')p.push('cnone');if(v.cs==='amt'&&!v.com)p.push('cunread');if(v.cs==='amt'&&v.com&&v.ctx==='不明')p.push('ctax');
   (M.diffs||[]).forEach(([k,l])=>{if(v[k]===M.AI[k])p.push('diff:'+l)});return p}
 /* 税が分からない所は、税込（低い方）と税別（高い方）の両方を出す。比べる時は高い方で計算する */
@@ -3314,13 +3364,32 @@ function mcUpd(){const M=window.__ms;if(!M||!$i('mc_tot'))return;const v=mcRead(
   const el=$i('mc_tot');el.classList.toggle('pend',p.length>0);
   el.innerHTML=!v.rent?'賃料を入れると、毎月の合計が出ます。':p.length?`<span>毎月の合計は、まだ確定しません</span><b>${T.hi>T.lo?`約${man(T.lo)}〜${man(T.hi)}`:`約${man(T.hi)}`}</b><small>要確認：${p.map(pendLabel).join('・')}。候補としては保存できます。比べる時は、仮に${man(T.hi)}で計算します。</small>`
    :`<span>毎月の合計（税込）</span><b>${man(T.hi)}</b><small>${esc(mcNote(v))}${v.rtx==='税別'||v.ctx==='税別'?'。税別の所は10%を足しています':''}</small>`}
+function listingSource(value){
+ if(!value)return '';
+ try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:''}catch{return ''}
+}
+function listingTools(p){
+ const url=listingSource(p.sourceUrl);
+ return `<div class="card"><h2>物件資料</h2>${url?`<a class="btn ghost" href="${esc(url)}" rel="noopener noreferrer" target="_blank">共有元資料を開く</a>`:'<p class="ftn">撮影画像は取り込んだ端末に保存されます。共同担当者も開ける資料のリンクを登録できます。</p>'}<button class="btn ghost" data-listing-edit="${esc(p.id)}">募集条件・資料リンクを直す</button></div>`;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-listing-edit]');if(!b)return;
+ const p=(st().pp||[]).find(x=>x.id===b.dataset.listingEdit);if(!p)return;
+ msConfirm({},[],null,['保存している条件を表示しています。'],p.id,!!p.smp);
+});
 function msConfirm(d,ths,left,note,into,smp,mb){const s=st(),P0=into?(s.pp||[]).find(x=>x.id===into):null,fx=(P0&&P0.fix)||{},U=new Set(d.unclear||[]);
   const dep=d.deposit_yen!=null?d.deposit_yen:d.deposit_months!=null&&d.rent_yen?d.deposit_months*d.rent_yen:null,key=d.key_yen!=null?d.key_yen:d.key_months!=null&&d.rent_yen?d.key_months*d.rent_yen:null,brk=d.broker_months!=null&&d.rent_yen?Math.round(d.broker_months*d.rent_yen*1.1):null;
   const tx=x=>x==='税別'||x==='税込'?x:'不明',cs=d.common_yen>0?'amt':d.common_yen===0?'zero':U.has('common_yen')?'unread':'none';
   const AI={rent:d.rent_yen!=null?d.rent_yen:null,rtx:tx(d.tax),cs:cs==='unread'?'amt':cs,com:d.common_yen>0?d.common_yen:null,ctx:d.common_tax?tx(d.common_tax):cs==='amt'?tx(d.tax):'不明',
    tsubo:d.area_tsubo!=null?Math.round(d.area_tsubo*10)/10:d.area_m2!=null?Math.round(d.area_m2/3.30579*10)/10:null,floor:d.floor||'',dep,key,brk};
+  if(P0){
+   const old={rent:P0.rent,...P0.ai,...P0.mon,dep:P0.init?.dep,key:P0.init?.key,brk:P0.init?.brk,tsubo:P0.tsubo,floor:P0.floor};
+   for(const k of ['rent','dep','key','brk','tsubo','floor','rtx','ctx'])
+    if((AI[k]==null||AI[k]===''||AI[k]==='不明')&&old[k]!=null)AI[k]=old[k];
+   if(d.common_yen==null&&old.cs){AI.cs=old.cs;AI.com=old.com;AI.ctx=old.ctx??'不明'}
+  }
   const ctxGuess=cs==='amt'&&!d.common_tax;
-  const diffs=[];if(P0&&P0.ai)[['rent','賃料'],['com','共益費']].forEach(([k,l])=>{const a=P0.ai[k],b=AI[k];if(a!=null&&b!=null&&a!==b&&fx[k]==null)diffs.push([k,l,a,b])});
+  const diffs=[];if(P0&&P0.ai)[['rent','賃料'],['com','共益費'],['dep','保証金'],['key','礼金'],['brk','仲介手数料']].forEach(([k,l])=>{const a=P0.ai[k],b=AI[k];if(a!=null&&b!=null&&a!==b&&fx[k]==null)diffs.push([k,l,a,b])});
   const V={};for(const k in AI)V[k]=fx[k]!==undefined?fx[k]:AI[k];
   const nm=P0?P0.n:smp?'見本：淡路町ビル':msName(d);
   const ag0=P0&&P0.agFix?agOf(P0):{co:d.agent||(P0?agOf(P0).co:''),who:d.agent_person||(P0?agOf(P0).who:''),tel:agTel(d.agent_tel)||(P0?agOf(P0).tel:''),mail:agMailOk(d.agent_mail)?d.agent_mail:(P0?agOf(P0).mail:'')};
@@ -3346,6 +3415,8 @@ function msConfirm(d,ths,left,note,into,smp,mb){const s=st(),P0=into?(s.pp||[]).
   <div class="field"><label for="mc_n">呼び名</label><input id="mc_n" value="${esc(nm)}"></div>
   <div class="f2"><div class="field ${AI.tsubo==null||(ux('area_tsubo')&&ux('area_m2'))?'msu':''}"><label for="mc_t">広さ（坪）</label><input id="mc_t" type="number" inputmode="decimal" value="${V.tsubo!=null?V.tsubo:''}">${d.area_m2!=null?`<small class="msm">${d.area_m2}㎡</small>`:''}</div><div class="field ${ux('floor')}"><label for="mc_f">階</label><input id="mc_f" value="${esc(V.floor||'')}"></div></div>
   ${d.use||d.heavy&&d.heavy!=='不明'?`<p class="ppm">用途：${esc([d.use,d.heavy&&d.heavy!=='不明'?'重飲食'+d.heavy:''].filter(Boolean).join('・'))}</p>`:''}
+  <div class="field"><label for="mc_source">共同担当者も開ける元資料リンク（任意）</label><input type="url" id="mc_source" placeholder="https://" value="${esc(listingSource(P0?.sourceUrl))}"><small>元資料の閲覧権限は、共有元で設定してください。</small></div>
+  <div class="field"><label for="mc_transfer">造作譲渡額（万円・未確認は空欄）</label><input id="mc_transfer" type="number" min="0" step="any" value="${P0?.init?.transfer!=null?P0.init.transfer/10000:''}"></div>
   <div class="field"><label for="mc_m">気づいたこと</label><textarea id="mc_m" rows="3">${esc(P0&&P0.memo?P0.memo:[d.state&&d.state!=='不明'?d.state+(d.prev?'（前は'+d.prev+'）':''):'',d.contract&&d.contract!=='不明'?d.contract+(d.term?' '+d.term:''):'',d.amort?'償却 '+d.amort:'',(d.equip||[]).slice(0,4).join('・'),d.available?'入居 '+d.available:''].filter(Boolean).join('。'))}</textarea></div>
   ${smp?'':`<div class="grp">問い合わせ先（不動産会社）</div>
   <div class="field"><label for="mc_ag">不動産会社</label><input id="mc_ag" value="${esc(ag0.co)}" placeholder="資料に載っていれば、入ります"></div>
@@ -3353,7 +3424,7 @@ function msConfirm(d,ths,left,note,into,smp,mb){const s=st(),P0=into?(s.pp||[]).
   <div class="field"><label for="mc_agm">メール</label><input id="mc_agm" type="email" inputmode="email" autocapitalize="off" autocomplete="off" value="${esc(ag0.mail)}"></div>`}
   ${left!=null?`<p class="ftn">今日の読み取りは、あと${left}回使えます。</p>`:''}
   <div class="pft" id="mc_leave" hidden><b>まだ保存していません</b><p>この候補を保存してから一覧へ戻りますか。</p><div class="alt"><button type="button" id="mc_okl">保存して一覧へ</button><button type="button" id="mc_drop">保存せずに閉じる</button></div></div>
-  <div class="mssave"><button class="btn dark" id="mc_ok">${mb&&mb.i<mb.n?'この候補を保存して、次へ':'この候補を保存'}</button><button class="lk" id="mc_no">${mb?(mb.i<mb.n?'保存せずに、次へ':'保存せずに終わる'):'保存せずに戻る'}</button></div>
+  <p id="mc_dup" role="alert" hidden></p><div class="mssave"><button class="btn dark" id="mc_ok">${mb&&mb.i<mb.n?'この候補を保存して、次へ':'この候補を保存'}</button><button class="lk" id="mc_no">${mb?(mb.i<mb.n?'保存せずに、次へ':'保存せずに終わる'):'保存せずに戻る'}</button></div>
   ${kanso('読み取り結果')}`);
   document.querySelectorAll('#mc_rtx button,#mc_cs button,#mc_ctx button').forEach(b=>b.onclick=()=>{b.parentNode.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===b));mcUpd()});
   ['mc_r','mc_c'].forEach(id=>$i(id).oninput=mcUpd);mcUpd();
@@ -3363,13 +3434,24 @@ function mcSave(goList){const M=window.__ms,v=mcRead();if(!M)return;if(!(v.rent>
   /* 本人が直した所：AIの値と違う所だけを覚える。前に直した所は、同じ値のままなら残す */
   const fix={},YEN=['rent','com','dep','key','brk'],same=(a,b,k)=>((a==null||a===''||a===0)&&(b==null||b===''||b===0))||a===b||(YEN.includes(k)&&typeof a==='number'&&typeof b==='number'&&Math.abs(a-b)<50);
   for(const k of['rent','rtx','cs','com','ctx','dep','key','brk','tsubo','floor']){const b=v[k];if(!same(M.AI[k],b,k))fix[k]=b}
+  const source=$i('mc_source').value.trim(),sourceUrl=listingSource(source);
+  if(source&&!sourceUrl){toast('https で始まる元資料リンクを入れてください');return}
+  const amount=$i('mc_transfer');if(!amount.validity.valid){toast('造作譲渡額を確かめてください');return}
+  const transfer=amount.value===''?null:Math.round(amount.valueAsNumber*10000);
+  const duplicate=!P0&&s.pp.find(x=>x.n===v.n&&(!x.floor||!v.floor||x.floor===v.floor));
+  if(duplicate&&!M.confirmDuplicate){
+   const msg=$i('mc_dup');msg.hidden=false;msg.textContent='同名・同じ階の候補があります。同じ区画なら一覧でその候補を開き「資料を足して読み直す」を選んでください。別区画なら、もう一度保存してください。';M.confirmDuplicate=true;return;
+  }
   const docs=M.ths.map((t,i)=>({id:Date.now()+i,l:t.l}));M.ths.forEach((t,i)=>s.ph.push({id:docs[i].id,f:'bukken',d:t.d,l:t.l}));
   const fl=d.floor_num!=null&&same(M.AI.floor,v.floor,'floor')?d.floor_num:/地下|B\d/i.test(v.floor)?-1:(+((v.floor.match(/\d+/)||[])[0])||null);
   const ai=Object.assign({},M.AI,{use:d.use||'',heavy:d.heavy||'',equip:d.equip||[],contract:d.contract||'',term:d.term||'',state:d.state||'',station:d.station||'',walk_min:d.walk_min!=null?d.walk_min:null,address:d.address||'',prev:d.prev||'',amort:d.amort||'',available:d.available||'',cautions:d.cautions||[],floor_num:fl,deposit_months:d.deposit_months!=null?d.deposit_months:null});
+  if(P0?.ai)for(const [k,v] of Object.entries(P0.ai)){
+   if(ai[k]==null||ai[k]===''||ai[k]==='不明'||(Array.isArray(ai[k])&&!ai[k].length))ai[k]=v;
+  }
   const agv=M.smp||!$i('mc_ag')?null:{co:$i('mc_ag').value.trim().slice(0,60),who:$i('mc_agw').value.trim().slice(0,30),tel:agTel($i('mc_agt').value).slice(0,20),mail:$i('mc_agm').value.trim().slice(0,80)};
   if(agv&&agv.mail&&!agMailOk(agv.mail)){toast('メールの書き方を確かめてください');$i('mc_agm').focus();return}
   const base={n:v.n||(P0&&P0.n)||`物件${s.pp.length+1}`,rent:T.hi,rentLo:T.lo,tsubo:v.tsubo,floor:v.floor,memo:$i('mc_m').value.trim(),rentNote:mcNote(v),src:M.smp?'smp':'ms',
-   init:{dep:v.dep,key:v.key,brk:v.brk,pre:T.hi},chk:msChecks(Object.assign({},d,{floor_num:fl,tax:v.rtx})),mon:{rent:v.rent,rtx:v.rtx,cs:v.cs,com:v.com,ctx:v.ctx},pend,ai,fix};
+   sourceUrl,init:{dep:v.dep,key:v.key,brk:v.brk,pre:T.hi,transfer},chk:msChecks(Object.assign({},ai,{floor_num:fl,tax:v.rtx})),mon:{rent:v.rent,rtx:v.rtx,cs:v.cs,com:v.com,ctx:v.ctx},pend,ai,fix};
   let p;if(P0){p=Object.assign(P0,base);p.docs=(p.docs||[]).concat(docs);if(!p.ph)p.ph=docs[0]&&docs[0].id;log(`「${esc(p.n)}」に物件の資料を足して読み直した`)}
   else{p=Object.assign({id:uid(),ph:docs[0]&&docs[0].id,docs,at:Date.now()},base);if(M.smp)p.smp=1;s.pp.push(p);log(M.smp?'見本の物件で、読み取りを試した':`物件の資料を読み取って、物件「${esc(p.n)}」を候補に保存した`)}
   if(agv){const a0=M.ag0||{},ch=['co','who','tel','mail'].some(k=>(agv[k]||'')!==(a0[k]||''));if(agv.co||agv.who||agv.tel||agv.mail){p.ag=agv;if(ch||(P0&&P0.agFix))p.agFix=1;else delete p.agFix}else{delete p.ag;if(ch)p.agFix=1}}
@@ -3413,12 +3495,13 @@ function nxMoney(p){const m=p.mon,ini=ppInit(p),pend=p.pend||[],lo=p.rentLo!=nul
   return `<div class="card nxm"><p class="hmk">${esc(p.n)}${p.smp&&!/^見本/.test(p.n)?' <span class="tag">見本</span>':''}</p>
   <div class="nxmr"><span>毎月の支払い${pend.length?'<small>合計は仮</small>':'<small>税込</small>'}</span><b>${pend.length&&p.rent>lo?`約${man(lo)}〜${man(p.rent)}`:man(p.rent)}</b></div>
   ${p.rentNote?`<small>${esc(p.rentNote)}</small>`:''}${pend.length?`<p class="nxpend">要確認：${pend.map(pendLabel).join('・')}</p>`:''}
-  ${ini?`<div class="nxmr sub"><span>契約のときに払う額（毎月とは別）</span><b>${man(ini.t)}</b></div>`:''}
+  ${ini?`<div class="nxmr sub"><span>契約・造作費の判明分（未確認額を除く）</span><b>${man(ini.t)}</b></div>`:''}
+  ${ini?Object.entries({dep:'保証金・敷金',key:'礼金',brk:'仲介手数料',transfer:'造作譲渡額'}).filter(([k])=>ini.a[k]==null).map(([,label])=>label).join('・').replace(/^(.+)$/,'<small>金額が未確認：$1</small>'):''}
   ${p.tsubo||p.floor?`<small>${[p.tsubo?p.tsubo+'坪':'',p.floor?esc(p.floor):''].filter(Boolean).join('・')}${m?'':''}</small>`:''}</div>`}
 /* 2件目から：前の候補との違い（同じ営業条件で比べる） */
 function nxCmp(p){const L=(st().pp||[]).filter(x=>x.id!==p.id&&!isEx(x)&&mkOf(x)!=='out');if(!L.length||isEx(p))return '';const q=L[L.length-1],dm=p.rent-q.rent,jp=ppJudge(p),jq=ppJudge(q),ua=nxAsks(p).length,ub=nxAsks(q).length;
   const sg=(n,f)=>n===0?'同じ':(n>0?'＋':'−')+f(Math.abs(n));
-  return `<div class="pft nxcmp"><b>前の候補「${esc(q.n)}」と比べると</b><div class="nxcr"><span>毎月<b>${sg(dm,man)}</b></span>${jp&&jq?`<span>1日に要る数<b>${sg(jp.n.need-jq.n.need,x=>x+jp.n.unit)}</b></span>`:''}<span>確かめること<b>${ua}件</b><small>前は${ub}件</small></span></div>${jp&&jq?'<small>どちらも、同じお店の条件で計算しています。</small>':''}<button class="lk" data-pf="back:">候補を並べて見る</button></div>`}
+  return `<div class="pft nxcmp"><b>前の候補「${esc(q.n)}」と比べると</b><div class="nxcr"><span>毎月<b>${sg(dm,man)}</b></span>${jp&&jq?`<span>${memOn()?'必要な在籍会員数':'1日に要る数'}<b>${sg(jp.n.need-jq.n.need,x=>x+jp.n.unit)}</b></span>`:''}<span>確かめること<b>${ua}件</b><small>前は${ub}件</small></span></div>${jp&&jq?'<small>どちらも、同じお店の条件で計算しています。</small>':''}<button class="lk" data-pf="back:">候補を並べて見る</button></div>`}
 function nxCard(p){const vis=p.vday===todayStr();
   if(vis){const L=nxSite(p);return `<div class="card nxc"><p class="hmk">いちばん先に</p><h2>${ic('flag')}今日の内見で見ること</h2><ul class="pfl">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    ${condOn()?'<button class="btn ghost" data-act="meas">店の前で人数を数える</button>':''}<button class="btn dark" data-pf="seen:${p.id}">内見した</button><button class="lk" data-nx="vday:${p.id}">今日は内見しない</button></div>`}
@@ -3434,7 +3517,7 @@ function nx2Card(){if(ivv('experience')!=='operating'||!condOn())return '';let r
   <p class="ftn">今のお店の数は、最初の質問の答えです。2号店でも同じになるとは限らないので、仮の見込みとして使っています。計算のもとで直せます。</p>${q}</div>`}
 function nxSheet(id){const s=st(),p=(s.pp||[]).find(x=>x.id===id);if(!p){ppSheet();return}
   const later=S._condLaterD===todayStr();window.__nxId=id;
-  openSheet(`<h3>この物件の見立て</h3>${mkSeg(p)}${pjTop(p)}${agCard(p)}${nxCmp(p)}
+  openSheet(`<h3>この物件の見立て</h3>${mkSeg(p)}${pjTop(p)}${listingTools(p)}${agCard(p)}${nxCmp(p)}
   ${condOn()?'':`<div class="card"><p class="hmk">この場所で営業する場合の試算</p><p class="lead">お店の条件がまだ入っていないので、1日に何人のお客さんが要るかは、まだ出していません。${later?'':'条件は5問・1分ほどで入れられます。入れなくても、物件の比較と問い合わせは続けられます。'}</p>${later?'<button class="lk" data-nx="cond">お店の条件を入れる</button>':'<div class="alt"><button data-nx="cond">お店の条件を入れる</button><button data-nx="later">あとで</button></div>'}</div>`}
   <details class="pjdet" id="pj_det"><summary>詳しい数字</summary>${nxMoney(p)}</details>
   <button class="btn ghost" data-ms="into:${p.id}">この物件の資料を足して読み直す</button>
@@ -3466,7 +3549,7 @@ const pjTxt=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 /* AIに渡す中身（物件・計画・計算）。ここに無い数字は、AIは使わない */
 function pjFacts(p){const s=st(),a=p.ai||{},ini=ppInit(p),k=s.k||{},o=nxPlan();
   const listing={name:p.n,floor:p.floor||null,floor_num:a.floor_num!=null?a.floor_num:pfFloorNum(p.floor),area_tsubo:p.tsubo||null,station:a.station||null,walk_min:a.walk_min!=null?a.walk_min:null,address:a.address||null,use:a.use||null,heavy:a.heavy||null,state:a.state||null,prev:a.prev||null,contract:a.contract||null,term:a.term||null,amort:a.amort||null,equip:(a.equip||[]).slice(0,8),available:a.available||null,cautions:(a.cautions||[]).slice(0,3),memo:p.memo?String(p.memo).slice(0,600):null,visited:!!p.seen};
-  const calc={monthly_pay:p.rent,monthly_pay_low:p.rentLo!=null&&p.rentLo<p.rent?p.rentLo:null,rent_note:p.rentNote||null,pending:(p.pend||[]).map(pendLabel),contract_cost:ini?ini.t:null,contract_cost_parts:ini?{deposit:ini.a.dep||0,key_money:ini.a.key||0,broker:ini.a.brk||0,first_rent:ini.a.pre||0}:null};
+  const calc={monthly_pay:p.rent,monthly_pay_low:p.rentLo!=null&&p.rentLo<p.rent?p.rentLo:null,rent_note:p.rentNote||null,pending:(p.pend||[]).map(pendLabel),contract_cost:ini?ini.t:null,contract_cost_parts:ini?{deposit:ini.a.dep??null,key_money:ini.a.key??null,broker:ini.a.brk??null,first_rent:ini.a.pre||0,transfer:ini.a.transfer??null}:null};
   let plan=null;
   if(condOn()&&cur!=='b'){const n=hmNeed(p.rent),f=vals(),w=wishOf(),own=ivv('ownFundsYen');
    plan={biz:(P[cur]&&P[cur].biz)||null,seats:pfSeatShop()?f.seats:null,price_per_guest:f.price||null,open_days_per_month:f.days||null,hours:k.hours||null,lunch:o.lunch!=null?o.lunch:null,night:o.night!=null?o.night:null,main_product:o.prod||null,must:k.must||null,flex:k.flex||null,who:k.who||null,second_store:ivv('experience')==='operating',own_funds:own!=null?own:null,
@@ -3474,15 +3557,15 @@ function pjFacts(p){const s=st(),a=p.ai||{},ini=ppInit(p),k=s.k||{},o=nxPlan();
    if(n){const r=n.r,sh=p.tsubo&&f.perTsubo&&pfSeatShop()?Math.round(p.tsubo*f.perTsubo):null;
     if(r.inc)Object.assign(calc,{other_income_monthly:r.inc,other_income_note:'売上のほかに毎月入るお金（場所の貸し出しなど）。家賃を払う前に残る額には入れてある。売上と、家賃÷売上には入れていない'});
     Object.assign(calc,{unit:n.unit,sales_plan:Math.round(r.sales),rent_ratio_pct:r.sales>0?Math.round(p.rent/r.sales*1000)/10:null,rent_guide_pct:10,sales_if_rent_is_guide:p.rent*10,
-     need_per_day:n.need,plan_per_day:n.have,monthly_gap:Math.round(n.gap),sales_needed:Math.round(n.ns+(r.sales-r.sales1)),
+     ...(memOn()?{needed_members:n.need,planned_members:n.have,period:'月額会員の在籍総数'}:{need_per_day:n.need,plan_per_day:n.have}),target_monthly_cash:rentSearchGoal(),cash_after_rent:Math.round(rentSearchFunds(r)-p.rent),monthly_gap:Math.round(n.gap),sales_needed:Math.round(n.ns+(r.sales-r.sales1)),
      seats_possible_here:sh,max_per_day_here:sh&&f.turns?Math.floor(sh*f.turns):null,turns_needed:pfSeatShop()&&f.seats?Math.round(n.need/f.seats*10)/10:null,turns_plan:pfSeatShop()&&f.turns?Math.round(f.turns*10)/10:null});
     let P2=null;try{P2=pfPlan(p)}catch(e){}
     calc.options=P2?P2.opts.map(x=>({change:pjTxt(x.t),detail:pjTxt(x.why),needs:pjTxt(x.need)})):[];
     const e=ppEval(p);if(e&&e.tried)calc.trying={what:e.desc,monthly_gap:Math.round(e.gap)}}
    if(own!=null&&ini)calc.own_funds_minus_contract_cost=own-ini.t}
-  const others=(s.pp||[]).filter(x=>x.id!==p.id&&!isEx(x)&&mkOf(x)!=='out').slice(-4).map(x=>{let j=null;try{j=ppJudge(x)}catch(e){}return{name:x.n,monthly_pay:x.rent,area_tsubo:x.tsubo||null,floor:x.floor||null,need_per_day:j?j.n.need:null}});
+  const others=(s.pp||[]).filter(x=>x.id!==p.id&&!isEx(x)&&mkOf(x)!=='out').slice(-4).map(x=>{let j=null;try{j=ppJudge(x)}catch(e){}return{name:x.n,monthly_pay:x.rent,area_tsubo:x.tsubo||null,floor:x.floor||null,[memOn()?'needed_members':'need_per_day']:j?j.n.need:null}});
   return{listing,plan,calc,others}}
-function pjHash(F){const t=JSON.stringify([F.listing,F.plan,F.calc]);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)}
+function pjHash(F){const t=JSON.stringify([F.listing,F.plan,F.calc,F.others]);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)}
 const pjData=p=>p&&p.jg&&p.jg.d?p.jg.d:null;
 const PJ_V={'有力':'ok','条件次第':'mid','見送り候補':'ng','まだ判断できない':'non'};
 function pjRefresh(id){const sh=document.getElementById('sheet');if(window.__nxId===id&&sh&&sh.classList.contains('on')&&sh.dataset.t==='この物件の見立て')nxOpen(id)}
@@ -3500,7 +3583,7 @@ async function pjEnsure(id,force){const p0=(st().pp||[]).find(x=>x.id===id);if(!
 function pjNums(p){const n=condOn()?hmNeed(p.rent):null,ini=ppInit(p),lo=p.rentLo!=null&&p.rentLo<p.rent,ratio=n&&n.r.sales>0?Math.round(p.rent/n.r.sales*100):null;
   return `<div class="pjn"><span>毎月の支払い<b>${lo?'約':''}${man(p.rent)}</b>${(p.pend||[]).length?'<small>合計は仮</small>':'<small>税込</small>'}</span>
   ${ratio!=null?`<span>家賃 ÷ 売上<b class="${ratio>15?'ng':ratio>10?'mid':''}">${ratio}%</b><small>目安は10%前後</small></span>`:''}
-  ${n?`<span>1日に要る数<b class="${n.need>n.have?'ng':''}">${n.need}${n.unit}</b><small>見込みは${n.have}${n.unit}</small></span>`:ini?`<span>契約のときに払う額<b>${man(ini.t)}</b><small>毎月とは別</small></span>`:''}</div>
+  ${n?`<span>${memOn()?'必要な在籍会員数':'1日に要る数'}<b class="${n.need>n.have?'ng':''}">${n.need}${n.unit}</b><small>見込みは${n.have}${n.unit}</small></span>`:ini?`<span>契約・造作費の判明分<b>${man(ini.t)}</b><small>毎月とは別</small></span>`:''}</div>
   ${rentListingBalance(p)}
   ${(p.pend||[]).length?`<p class="nxpend">要確認：${p.pend.map(pendLabel).join('・')}</p>`:''}`}
 /* いちばん先にすること（AIの見立てがある時） */
