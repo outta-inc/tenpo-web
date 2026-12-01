@@ -3068,10 +3068,10 @@ function pfLunchEd(p){const e=ppEval(p),L=e&&e.lunch;if(!L)return '';const row=(
 function pfAsk(p){const d0=pjData(p),A=d0&&d0.ask_items&&d0.ask_items.length?[...nxAsks(p).filter(x=>x.m),...d0.ask_items.map(q=>({s:q,q}))].slice(0,8):nxAsks(p),o=nxPlan(),m=p.mon,a=agOf(p),tel=agTel(a.tel),hasM=agMailOk(a.mail),hasT=tel.replace(/\D/g,'').length>=9;
   const t=`${a.co?`${a.co}\n${a.who?a.who+' 様':'ご担当者様'}\n\n`:''}お世話になっております。\n「${p.n}」${m&&m.rent?`（賃料${man(m.rent)}）`:p.rent?`（家賃${man(p.rent)}）`:''}について、教えてください。\n${o.biz?o.biz+'として出店を考えています。\n':''}${A.map((x,i)=>`${i+1}. ${x.q}`).join('\n')}\n${A.length+1}. 内見できる日時を教えてください。\nよろしくお願いいたします。`;
   openSheet(`<h3>不動産会社に聞くこと</h3>${agHas(p)?`<div class="pft agt"><b>${esc(a.co||'問い合わせ先')}</b>${a.who?`<span>担当：${esc(a.who)}</span>`:''}${a.tel?`<span>電話 ${esc(a.tel)}</span>`:''}${a.mail?`<span>メール ${esc(a.mail)}</span>`:''}<button class="lk" data-ag="edit:${p.id}:ask">連絡先を直す</button></div>`:`<div class="pft agt"><span>不動産会社の連絡先は、まだ入っていません。入れると、ここから電話やメールができます。</span><button class="lk" data-ag="edit:${p.id}:ask">連絡先を入れる</button></div>`}
-  <p class="shl">そのまま送れる文です。直してから送っても大丈夫です。${hasM?'「メールで送る」を押すと、メールのアプリが開きます。送るのは、メールのアプリの中です。':'コピーしたら、不動産会社とのLINEやメールに貼り付けて送ってください（ここからは送られません）。'}</p><textarea id="pf_t" rows="12" style="width:100%">${esc(t)}</textarea>
-  ${hasM?`<button class="btn dark" id="pf_ml">${ic('mail')}メールで送る</button>`:''}<button class="btn ${hasM?'ghost':'dark'}" id="pf_cp">文をコピーする</button>${hasT?`<a class="btn ghost" href="tel:${esc(tel)}" data-aglog="tel:${p.id}">${ic('phone')}電話する（${esc(a.tel)}）</a>`:''}<button class="btn ghost" data-nx="open:${p.id}">戻る</button>${kanso('問い合わせの文')}`);
-  $i('pf_cp').onclick=()=>{try{navigator.clipboard.writeText($i('pf_t').value);toast('コピーしました。不動産会社とのやり取りに貼り付けてください');agLog(p,'copy');log(`「${esc(p.n)}」への問い合わせの文をコピーした`);save()}catch(e){toast('長押しで選んでコピーしてください')}};
-  if(hasM)$i('pf_ml').onclick=()=>{agLog(p,'mail');log(`「${esc(p.n)}」への問い合わせを、メールのアプリで開いた`);save();location.href=agMailto(p,$i('pf_t').value)}}
+  <p class="shl">そのまま送れる文です。直してから送っても大丈夫です。${hasM?'「メールアプリで開く」を押すと、メールのアプリが開きます。送るのは、メールのアプリの中です。':'コピーしたら、不動産会社とのLINEやメールに貼り付けて送ってください（ここからは送られません）。'}</p><textarea id="pf_t" rows="12" style="width:100%">${esc(t)}</textarea>
+  ${hasM?`<button class="btn dark" id="pf_ml">${ic('mail')}メールアプリで開く</button>`:''}<button class="btn ${hasM?'ghost':'dark'}" id="pf_cp">文をコピーする</button>${hasT?`<a class="btn ghost" href="tel:${esc(tel)}" data-aglog="tel:${p.id}">${ic('phone')}電話する（${esc(a.tel)}）</a>`:''}<button class="btn ghost" data-nx="open:${p.id}">戻る</button>${kanso('問い合わせの文')}`);
+  $i('pf_cp').onclick=async()=>{try{await navigator.clipboard.writeText($i('pf_t').value);toast('コピーしました。不動産会社とのやり取りに貼り付けてください');agLog(p,'copy');log(`「${esc(p.n)}」への問い合わせの文をコピーした`);save()}catch(e){toast('長押しで選んでコピーしてください')}};
+  if(hasM)$i('pf_ml').onclick=()=>{agLog(p,'mail');log(`「${esc(p.n)}」への問い合わせでメール作成を選んだ`);save();location.href=agMailto(p,$i('pf_t').value)}}
 /* ===== 2026-11-29 候補の印：有力候補・検討中・外した。有力候補は、いくつ付けてもよい。外した物件は一覧の下にたたみ、比べる相手にしない ===== */
 const MK={top:'有力候補',hold:'検討中',out:'外した'};
 const mkOf=p=>p&&p.mk&&MK[p.mk]?p.mk:'hold';
@@ -3089,9 +3089,15 @@ const agHas=p=>{const a=agOf(p);return !!(a.co||a.tel||a.mail)};
 const agTel=t=>String(t||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[‐－ー−―]/g,'-').replace(/[^0-9+\-]/g,'');
 const agMailOk=m=>/^[^\s@<>"'`]+@[^\s@<>"'`]+\.[A-Za-z]{2,}$/.test(String(m||''));
 const agMailto=(p,body)=>`mailto:${encodeURIComponent(agOf(p).mail).replace(/%40/g,'@')}?subject=${encodeURIComponent(`「${p.n}」について`)}&body=${encodeURIComponent(body||'')}`;
-const AG_K={tel:'電話',mail:'メール',copy:'文をコピー'};
+const AG_K={tel:'電話のボタンを押した',mail:'メール作成を選んだ',copy:'文をコピーした'};
 function agLog(p,k){p.asked={at:Date.now(),k}}
-const agLast=p=>{const x=p&&p.asked;if(!x||!AG_K[x.k])return '';const d=new Date(x.at);return `<p class="agls">最後の連絡：${d.getMonth()+1}/${d.getDate()}（${AG_K[x.k]}）</p>`};
+function agLast(p){
+  const day=at=>{const d=new Date(at);return d.getMonth()+1+'/'+d.getDate()};
+  const x=p.asked;
+  const action=x&&AG_K[x.k]?`<p class="agls">直近の操作：${day(x.at)} ${AG_K[x.k]}</p>`:'';
+  const confirmed=p.contactedAt?`<p class="agls">問い合わせ済み：${day(p.contactedAt)}（本人が記録）</p>`:'';
+  return action+confirmed+`<button class="lk" data-ag="done:${p.id}">連絡したことを記録</button>`;
+}
 function agCard(p){if(isEx(p))return '';const a=agOf(p),tel=agTel(a.tel),hasT=tel.replace(/\D/g,'').length>=9,hasM=agMailOk(a.mail);
   if(!agHas(p))return `<div class="card agc"><h2>${ic('who')}問い合わせ先</h2><p class="lead">不動産会社の連絡先は、まだ入っていません。資料に載っていれば、資料を足して読み直すと入ります。</p><div class="alt"><button data-ag="edit:${p.id}">連絡先を入れる</button><button data-pf="ask:${p.id}">問い合わせの文を作る</button></div>${agLast(p)}</div>`;
   return `<div class="card agc"><h2>${ic('who')}問い合わせ先</h2><p class="agn"><b>${esc(a.co||'（会社名は入っていません）')}</b>${a.who?`<span>担当：${esc(a.who)}</span>`:''}</p>${a.tel?`<p class="agl">電話 <b>${esc(a.tel)}</b></p>`:''}${a.mail?`<p class="agl">メール <b>${esc(a.mail)}</b></p>`:''}
@@ -3107,8 +3113,13 @@ function agSheet(id,back){const s=st(),p=(s.pp||[]).find(x=>x.id===id);if(!p){pp
   $i('ag_ok').onclick=()=>{const v={co:$i('ag_co').value.trim().slice(0,60),who:$i('ag_who').value.trim().slice(0,30),tel:agTel($i('ag_tel').value).slice(0,20),mail:$i('ag_mail').value.trim().slice(0,80)};
    if(v.mail&&!agMailOk(v.mail)){toast('メールの書き方を確かめてください');$i('ag_mail').focus();return}
    if(v.co||v.who||v.tel||v.mail){p.ag=v;p.agFix=1}else{delete p.ag;delete p.agFix}log(`「${esc(p.n)}」の問い合わせ先を直した`);save();render();toast('問い合わせ先を保存しました');go()}}
-document.addEventListener('click',e=>{let b=e.target.closest('[data-aglog]');if(b){const[k,id]=b.dataset.aglog.split(':'),p=(st().pp||[]).find(x=>x.id===id);if(p){agLog(p,k);log(`「${esc(p.n)}」の不動産会社に電話をかけた`);save()}return}
-  b=e.target.closest('[data-ag]');if(!b)return;const[a,id,back]=b.dataset.ag.split(':');if(a==='edit')agSheet(id,back)});
+document.addEventListener('click',e=>{let b=e.target.closest('[data-aglog]');if(b){const[k,id]=b.dataset.aglog.split(':'),p=(st().pp||[]).find(x=>x.id===id);if(p){agLog(p,k);log(`「${esc(p.n)}」の不動産会社への電話ボタンを押した`);save()}return}
+  b=e.target.closest('[data-ag]');if(!b)return;const[a,id,back]=b.dataset.ag.split(':');if(a==='edit'){agSheet(id,back);return}
+  if(a==='done'){
+    const p=(st().pp||[]).find(x=>x.id===id);if(!p)return;
+    p.contactedAt=Date.now();log(`「${esc(p.n)}」の不動産会社に連絡済みと記録した`);save();nxOpen(id);toast('問い合わせ済みと記録しました');
+  }
+});
 /* 内見のあと：考えが変わった所を1回のタップで拾う */
 function pfSeenLine(p){if(!p.seen||p.seenDone)return '';const f=vals(),t=p.try||{},sw=pfSeatWish(),mx=t.seats||(p.tsubo&&f.perTsubo?Math.round(p.tsubo*f.perTsubo):0);
  const q=p.seenQ;let body;
