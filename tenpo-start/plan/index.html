@@ -650,6 +650,152 @@ details.card.flow-details{padding-top:5px;padding-bottom:5px}
 .pjsrc{display:inline-block;margin-top:4px;font-size:12px;color:var(--sub);text-decoration:underline;overflow-wrap:anywhere}
 .pjar0 .btn{margin-top:6px}
 </style>
+<script type="application/json" id="tenpo-work-catalog">
+[{"job": "booking", "label": "予約受付", "providers": ["SALON BOARD", "Square 予約", "STORES 予約", "RESERVA", "インスタベース", "食べログ", "TableCheck", "一休.comレストラン", "ebica"], "external_note": "元の予約台帳で新規・変更・取消を扱います。", "native_note": "飲食は卓と人数、貸室は搬入から搬出までを管理します。", "boundary": "美容室は担当者と設備を同時に確保できるか導入時に確認します。"}, {"job": "register", "label": "レジ・日締め", "providers": ["Square POSレジ", "Airレジ", "スマレジ", "STORES レジ"], "external_note": "今のレジを使い、取り込める店舗・期間を確かめます。", "native_note": "伝票・支払方法・取消・締めをTENPOに記録します。", "boundary": "元のレジとTENPOの両方に同じ売上を登録しないよう、記録先を決めます。"}, {"job": "payment", "label": "キャッシュレス決済", "providers": ["Square", "PayPay", "Stripe"], "external_note": "加盟店の端末や決済サービスで支払・返金を受け付けます。", "native_note": "外部で処理した支払方法と金額をTENPOの伝票に記録します。", "boundary": "カード決済・送金・返金そのものには加盟店のサービスが必要です。"}, {"job": "shift", "label": "シフト", "providers": ["Airシフト", "シフトボード", "らくしふ", "Google カレンダー", "LINE公式アカウント", "Google スプレッドシート"], "external_note": "今の方法で希望を集め、確定表をどこで共有するか決めます。", "native_note": "希望の収集、シフトの作成、確定表の共有を準備します。", "boundary": "希望・確定シフト・カレンダーへの反映は別々に確認します。"}, {"job": "time", "label": "勤怠・給与の受け渡し", "providers": ["freee人事労務", "KING OF TIME", "ジョブカン勤怠管理", "SmartHR"], "external_note": "勤怠を締めるサービスと、給与に渡す項目を確認します。", "native_note": "打刻・修正承認・締め・給与用データの準備をします。", "boundary": "給与計算、振込、申告の完了はこの設定に含まれません。"}, {"job": "finance", "label": "経費・会計", "providers": ["freee会計", "マネーフォワード クラウド経費", "マネーフォワード クラウド債務支払"], "external_note": "経理が使う事業所・科目と受け渡し方法を決めます。", "native_note": "経費・売上をまとめ、科目を確認して仕訳データを用意します。", "boundary": "会計ソフトへの取込、申告・納付は担当者が確認します。"}, {"job": "supply", "label": "発注・在庫", "providers": ["BtoBプラットフォーム 受発注", "BtoBプラットフォーム 請求書", "スマレジ", "Shopify", "Google スプレッドシート"], "external_note": "仕入れ・在庫の元台帳と、納品の照合方法を決めます。", "native_note": "発注書作成・分納や欠品の検品・在庫反映を準備します。", "boundary": "発注を記録したあと、仕入先が注文を受け付けたかを確認します。"}, {"job": "orders", "label": "持ち帰り・注文受付", "providers": ["Uber Eats", "STORES ネットショップ", "Shopify", "Square"], "external_note": "外部の注文番号で、変更・取消・入金を照合します。", "native_note": "自店受付の注文を調理・受渡し・会計まで扱います。", "boundary": "外部での集客、配送の手配、外部注文の自動反映は別途確認します。"}, {"job": "customer", "label": "顧客・来店履歴", "providers": ["SALON BOARD", "Square", "TableCheck", "Eight", "kintone"], "external_note": "現在の顧客台帳と、共有する項目を決めます。", "native_note": "自店で登録した顧客の連絡先や来店履歴を管理します。", "boundary": "外部の履歴を移すには、出力の範囲と同一人物の照合が必要です。"}, {"job": "inbox", "label": "問い合わせ対応", "providers": ["LINE公式アカウント", "Instagram（プロ）", "Gmail", "Chatwork"], "external_note": "今使っている窓口で受信・返信します。", "native_note": "店で受けた問い合わせを記録し、担当者が対応を引き継ぎます。", "boundary": "外部の相手への返信や到達は、窓口ごとに確認します。"}, {"job": "promotion", "label": "口コミ・集客", "providers": ["Google ビジネス プロフィール", "Instagram（プロ）", "Google 広告"], "external_note": "店舗のプロフィール・SNS・広告の管理画面を使います。", "native_note": "店舗紹介、投稿・返信の文案、担当者の対応記録を用意します。", "boundary": "外部ページへの公開と広告配信は提供元で結果を確認します。"}, {"job": "tasks", "label": "店内作業・引継ぎ", "providers": ["LINE公式アカウント", "Slack", "Chatwork", "Notion", "kintone", "Microsoft Planner", "Google Tasks"], "external_note": "今の連絡・業務台帳で担当と完了を管理します。", "native_note": "担当割当、手順、完了確認、やり直し、日報を管理します。", "boundary": "外部の通知やメッセージが届いたことと、作業完了を区別します。"}, {"job": "calendar", "label": "予定・面談", "providers": ["Google カレンダー", "Outlook カレンダー", "Google Meet", "Airbnb"], "external_note": "指定したカレンダーで変更・取消や招待の到達を確認します。", "native_note": "店内の予定や伴走面談の日時を記録します。", "boundary": "外部カレンダーへの公開、ビデオ会議の発行、宿泊予約の成立は個別に確認します。"}, {"job": "documents", "label": "書類・契約", "providers": ["Google ドライブ", "Dropbox", "クラウドサイン"], "external_note": "既存の保管先や電子契約サービスで書類を扱います。", "native_note": "店に必要な書類と提出・確認状況を整理します。", "boundary": "外部の電子署名・締結の成立は元サービスで確認します。"}]</script>
+<style id="tenpo-work-css">
+.work-modes {max-width:42rem;margin-inline:auto}
+.work-modes button {display:block;width:100%;min-height:44px;margin-block:8px;text-align:start}
+.work-modes fieldset {min-width:0;padding:0;border:0}
+.work-modes legend,.work-modes label strong {font-weight:700}
+.work-modes fieldset label {display:grid;grid-template-columns:auto 1fr;column-gap:.65rem;border:1px solid #c9c7bb;border-radius:.65rem;padding:.75rem;margin-block:.6rem}
+.work-modes fieldset label:has(input:checked) {border-color:#345743;background:#f0f4ed}
+.work-modes fieldset input {width:auto;min-height:auto;margin:3px 0;grid-row:span 2;align-self:start;accent-color:#345743}
+.work-modes small {display:block;line-height:1.5}
+.work-modes select,.work-modes input[type=text] {box-sizing:border-box;display:block;width:100%;min-height:44px;margin:.35rem 0 .7rem;padding:.45rem;font:inherit;font-size:16px}
+.work-modes [hidden] {display:none}
+</style>
+<script id="tenpo-work-js">
+/* STARTとOSの同じ店舗で使う業務別の希望。決済・予約・外部認可を起動しない。 */
+(function () {
+  'use strict';
+  const statusLabel = job => job.mode === 'external' ? job.provider : job.mode === 'tenpo' ? 'TENPOで管理' : '未選択';
+  function open(host, options) {
+    const { storeId, rpc, onClose } = options;
+    const active = () => host.isConnected && (!options.active || options.active());
+    let data, current, saving = false;
+    function add(parent, tag, text) {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      parent.append(el);
+      return el;
+    }
+    function button(parent, text, fn) {
+      const b = add(parent, 'button', text);
+      b.type = 'button'; b.className = 'en-sub btn ghost'; b.onclick = fn;
+      return b;
+    }
+    function message(text) {
+      const el = add(host, 'p', text); el.setAttribute('role', 'status');
+    }
+    function errorText(e) {
+      const code = String(e && e.message || '');
+      if (/forbidden|login_required|JWT/i.test(code)) return 'この店舗を開く権限を確認できません。店舗とログインを確認してください。';
+      if (/local_save/.test(code)) return 'この端末に下書きを保存できませんでした。空き容量を確認して、もう一度お試しください。';
+      if (/bad_choice/.test(code)) return '選んだ方法とサービス名を確認してください。';
+      return '設定を確認できませんでした。通信を確認して、もう一度お試しください。';
+    }
+    function valid(response) {
+      if (!response || response.store_id !== storeId || !Array.isArray(response.jobs)) throw Error('invalid_response');
+      return response;
+    }
+    function heading() {
+      host.replaceChildren();
+      add(host, 'h2', '業務ごとの使い方'); add(host, 'p', data.store);
+    }
+    function list(notice) {
+      current = null; heading();
+      add(host, 'p', data.editable ? '使いたい業務から選べます。後から変更できます。' : 'この店舗で選んでいる方法を確認できます。');
+      if (options.draft) message('開店前の下書きをこの端末に残します。計画をアカウントに保存すると引き継げます。');
+      if (notice) message(notice);
+      for (const job of data.jobs) {
+        const b = button(host, job.label + '　' + statusLabel(job), () => edit(job));
+        b.dataset.work = job.job;
+        const draft = options.suggestions?.[job.job];
+        if (!job.mode && draft?.mode) b.append(document.createTextNode('（下書き　' + statusLabel(draft) + '）'));
+      }
+      button(host, '閉じる', onClose);
+    }
+    function edit(job) {
+      current = job; heading();
+      add(host, 'h3', job.label);
+      if (!data.editable) {
+        add(host, 'p', '選択中の方法　' + statusLabel(job));
+        add(host, 'p', job.external_note); add(host, 'p', job.native_note); add(host, 'p', job.boundary);
+        button(host, '業務一覧に戻る', () => list()); return;
+      }
+      const draft = !job.mode && options.suggestions?.[job.job];
+      const selected = draft?.mode ? draft : job;
+      if (selected !== job) message('開店準備中の下書きです。内容を確認して、この店舗に保存できます。');
+      const form = add(host, 'form');
+      const group = add(form, 'fieldset'); add(group, 'legend', 'この仕事をどこで管理しますか？');
+      const radios = {};
+      for (const [value, title, note] of [['external','外部サービスを使う',job.external_note],['tenpo','TENPOで管理する',job.native_note]]) {
+        const label = add(group, 'label'); const radio = add(label, 'input');
+        radio.type = 'radio'; radio.name = 'work-mode'; radio.value = value; radio.checked = selected.mode === value;
+        radios[value] = radio; add(label, 'strong', title); add(label, 'small', note);
+      }
+      const field = add(form, 'div'), providerLabel = add(field, 'label', '使うサービス');
+      const select = add(providerLabel, 'select');
+      function option(value, text) { const o = add(select, 'option', text); o.value = value; }
+      option('', '選んでください');
+      for (const name of job.providers) option(name, name);
+      option('__other', 'その他'); option('__later', 'サービス名は後で選ぶ');
+      select.value = !selected.provider ? '' : job.providers.includes(selected.provider) ? selected.provider : selected.provider === '未定' ? '__later' : '__other';
+      const customLabel = add(field, 'label', 'サービス名'); const custom = add(customLabel, 'input');
+      custom.type = 'text'; custom.maxLength = 60; custom.value = select.value === '__other' ? selected.provider : '';
+      function refresh() {
+        field.hidden = !radios.external.checked; select.required = !field.hidden;
+        customLabel.hidden = field.hidden || select.value !== '__other'; custom.required = !customLabel.hidden;
+        submit.disabled = saving || (!radios.tenpo.checked && !radios.external.checked);
+      }
+      add(form, 'p', job.boundary);
+      add(form, 'p', '保存するのは利用希望です。接続やデータ移行は別途設定します。');
+      const submit = add(form, 'button', options.draft ? '下書きに残す' : 'この方法を保存'); submit.type = 'submit'; submit.className = 'en-pri btn dark';
+      for (const radio of Object.values(radios)) radio.onchange = refresh;
+      select.onchange = refresh;
+      form.onsubmit = ev => {
+        ev.preventDefault(); if (saving || !active() || !form.reportValidity()) return;
+        const mode = radios.external.checked ? 'external' : 'tenpo';
+        const provider = select.value === '__later' ? '未定' : select.value === '__other' ? custom.value.trim() : select.value;
+        if (mode === 'external' && !provider) { custom.focus(); return; }
+        save(job, mode, mode === 'external' ? provider : null);
+      };
+      refresh();
+      if (job.mode) button(form, '未選択に戻す', () => save(job, null, null));
+      button(form, '業務一覧に戻る', () => list());
+    }
+    async function save(job, mode, provider) {
+      if (saving || !active() || current !== job) return;
+      saving = true;
+      for (const control of host.querySelectorAll('button,input,select')) control.disabled = true;
+      try {
+        const next = valid(await rpc('work_mode_set',{p_store:storeId,p_job:job.job,p_mode:mode,p_provider:provider,p_rev:job.rev}));
+        if (!active()) return;
+        data = next;
+        if (next.outcome !== 'conflict' && options.onSaved) options.onSaved(job.job);
+        list(next.outcome === 'conflict' ? '別の端末で変更されました。現在の内容を確認し、必要なら選び直してください。' : options.draft ? '下書きに残しました。' : '保存しました。');
+      } catch (err) {
+        if (!active()) return;
+        if (/forbidden|login_required|JWT/i.test(String(err?.message))) { failed(err); return; }
+        for (const control of host.querySelectorAll('button,input,select')) control.disabled = false;
+        host.querySelector('[role=status]')?.remove(); message(errorText(err));
+      } finally { saving = false; }
+    }
+    function failed(err) {
+      data = null; current = null; host.replaceChildren(); message(errorText(err));
+      button(host, 'もう一度確認する', load); button(host, '閉じる', onClose);
+    }
+    async function load() {
+      host.replaceChildren(); message('店舗の設定を確認しています。');
+      try { const result=valid(await rpc('work_modes_get',{p_store:storeId})); if(active()) { data=result; list(); } }
+      catch(err) { if(active()) failed(err); }
+    }
+    host.classList.add('work-modes');
+    return load();
+  }
+  window.TenpoWorkModes = { open };
+})();
+</script>
 </head>
 <body>
 <div class="demo"><div class="row" id="demoRow"></div>
@@ -2781,9 +2927,54 @@ function preSheet(){const s=st();s.pre=s.pre||{date:'',who:'',ck:{},fix:[]};cons
  <div class="field"><input id="pre_f" placeholder="例：伝票を置く場所がない"></div><button class="btn ghost" id="pre_fa">＋ 直す所を足す</button><div class="shf"><button class="btn dark" id="pre_s">残す</button></div>`);
  const keep=()=>{p.date=$i('pre_d').value;p.who=$i('pre_w').value.trim()};
  $i('pre_fa').onclick=()=>{const t=$i('pre_f').value.trim();if(!t)return;keep();p.fix.push({t});save();preSheet()};$i('pre_s').onclick=()=>{keep();log('プレオープンの段取りを残した');save();render();closeSheet();toast('残しました')}}
+async function workModeSheet(){
+ openSheet('<h3>開店後の業務設定</h3><div id="work_mode_host"></div>');
+ const host=$i('work_mode_host');
+ const state=S;
+ const visible=()=>host.isConnected && $i('sheet')?.classList.contains('on') && state===S;
+ if (!ACCU || !S._acc) {
+   const sessionUser=ACCU?.id, storeId='local-plan';
+   const active=()=>visible() && ACCU?.id===sessionUser && !(ACCU && S._acc);
+   const jobs=JSON.parse($i('tenpo-work-catalog').textContent);
+   const snapshot=()=>({store_id:storeId,store:'開店前の計画',editable:true,jobs:jobs.map(j=>({...j,mode:null,provider:null,rev:0,...state._workModeDraft?.[j.job]}))});
+   const localRpc=async(fn,a)=>{
+     if(!active())throw Error('forbidden');
+     if(fn==='work_modes_get')return snapshot();
+     if(fn!=='work_mode_set'||a.p_store!==storeId||!jobs.some(j=>j.job===a.p_job))throw Error('bad_choice');
+     const previous=state._workModeDraft,drafts={...previous};
+     if(a.p_mode) drafts[a.p_job]={mode:a.p_mode,provider:a.p_provider};
+     else delete drafts[a.p_job];
+     state._workModeDraft=drafts;
+     try {
+       save();
+       const stored=JSON.parse(localStorage.getItem(KEY)||'{}');
+       if(JSON.stringify(stored._workModeDraft)!==JSON.stringify(drafts))throw Error('local_save');
+     } catch(e){state._workModeDraft=previous;throw Error('local_save');}
+     return {...snapshot(),outcome:'saved'};
+   };
+   await window.TenpoWorkModes.open(host,{storeId,rpc:localRpc,active,draft:true,onClose:closeSheet});
+   if(active()){const sign=document.createElement('button');sign.className='btn ghost';sign.dataset.accopen='1';sign.textContent='計画をアカウントに保存する';host.after(sign);}
+   return;
+ }
+ const user=ACCU.id, active=()=>visible() && ACCU?.id===user;
+ host.textContent='計画のお店を確認しています。';
+ try{
+   const plan=await accRpc('start_get');
+   if(!active())return;
+   if(!plan?.exists||!plan.store_id)throw Error('missing_store');
+   await window.TenpoWorkModes.open(host,{storeId:plan.store_id,rpc:accRpc,active,onClose:closeSheet,
+     suggestions:state._workModeDraft,
+     onSaved:job=>{if(state._workModeDraft?.[job]){delete state._workModeDraft[job];save();}}
+   });
+ }catch(e){
+   if(!active())return;
+   host.textContent='計画に紐付くお店を確認できませんでした。';
+   const retry=document.createElement('button');retry.className='btn ghost';retry.textContent='もう一度確認する';retry.onclick=workModeSheet;host.appendChild(retry);
+ }
+}
 function osSheet(){
  const fallback='<button class="btn ghost" data-ask="開店後の運営アプリ（TENPO/OS）への引き継ぎを相談したい">事務局に引き継ぎを相談する</button>';
- openSheet(`<h3>TENPO/OSへの引き継ぎ</h3><p class="shl">この計画と同じ店舗の登録・所属を確認します。</p><div id="os_entry"></div>${fallback}<button class="lk" data-act="close">閉じる</button>`);
+ openSheet(`<h3>TENPO/OSへの引き継ぎ</h3><p class="shl">この計画と同じ店舗の登録・所属を確認します。</p><button class="btn ghost" data-tl="tool:modes">業務ごとの使い方を選ぶ</button><div id="os_entry"></div>${fallback}<button class="lk" data-act="close">閉じる</button>`);
  const box=$i('os_entry');
  if(!ACCU||!S._acc){box.innerHTML='<button class="btn dark" data-accopen="1">計画を保存して続ける</button>';return}
  const user=ACCU.id,active=()=>box.isConnected&&ACCU?.id===user;
@@ -2824,6 +3015,7 @@ function meSheet(){const s=PUB&&!S._u?null:st(),asks=s?(s.asks||[]):[];const at=
  <div class="sec"><div class="grp">事務局への相談</div><ul class="rows"><li><span>相談番号</span><b>${S._id||'まだありません'}</b></li></ul>${asks.slice(-5).reverse().map(a=>`<div class="lrow"><div class="lm"><b>${esc(a.t)}</b><small>相談の文を用意した・${dLabel(a.day)}</small></div></div>`).join('')||'<p class="emp">相談の記録は、まだありません。相談は無料です。</p>'}</div>
  <div class="sec"><div class="grp">内容</div>${PUB?'<button class="nrow" data-ivopen="1" data-act2="close"><span class="nt2"><b>ヒアリングの答えを見る・直す</b></span><em>›</em></button>':''}
  <button class="nrow" data-tl="guide:"><span class="nt2"><b>TENPO/STARTでできること</b></span><em>›</em></button>
+ <button class="nrow" data-tl="tool:modes"><span class="nt2"><b>開店後の業務設定</b><small>予約・レジ・勤怠などの使い方を選ぶ</small></span><em>›</em></button>
  <button class="nrow" data-tl="export:"><span class="nt2"><b>内容を書き出す</b><small>入れた内容を、1つのファイルにして手元に残す</small></span><em>›</em></button>
  ${PUB?'<button class="nrow" data-tl="wipe:"><span class="nt2"><b>内容を消す</b><small>この端末の内容と、アカウントに残した計画を消す</small></span><em>›</em></button>':''}</div>
  <button class="btn ghost" data-act="close">閉じる</button>`);meShare()}
@@ -2835,7 +3027,7 @@ function meWipe(){const reg=PUB&&S._acc&&ACCU;
   try{[KEY,KEY+':before-account',IV.STORAGE_KEY,IV.STORAGE_KEY+':backup',IV.STORAGE_KEY+':before-account',ORGLATER,ACCBASE,JOINK].forEach(k=>localStorage.removeItem(k))}catch(e){}location.replace(location.pathname)}}
 const HBTN=`<button class="hbtn" data-tl="me:" aria-label="あなたの登録"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.300 1.800 7.500 5.400"/></svg></button>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(b){const[a,...r]=b.dataset.tl.split(':'),v=r.join(':'),s=PUB&&!S._u?null:st();
-  if(a==='me'){meSheet();return}if(a==='org'){accOrgSheet();return}if(a==='guide'){guideSheet();return}if(a==='export'){meExport();return}if(a==='wipe'){meWipe();return}if(!s)return;
+  if(a==='me'){meSheet();return}if(a==='org'){accOrgSheet();return}if(a==='guide'){guideSheet();return}if(a==='export'){meExport();return}if(a==='wipe'){meWipe();return}if(a==='tool'&&v==='modes'){workModeSheet();return}if(!s)return;
   if(a==='td'){tdSheet(v);return}if(a==='tdadd'){tdEdit(null,true);return}if(a==='tde'){tdEdit(v);return}if(a==='tdc'){tdToggle(v);return}
   if(a==='tool'){TOOL[v]();return}if(a==='ct'){ctEdit(v);return}
   if(a==='qtpick'){const q=s.qt.find(x=>x.id===v);s.qt.forEach(x=>{if(x.cat===q.cat)x.pick=x.id===v});s.m=s.m||{unM:3,seiM:3};s.m[q.cat]=q.amt;log(`見積もりを選んだ（${esc(q.n)}・${man(q.amt)}）。開業資金に入れた`);save();render();qtSheet();return}
