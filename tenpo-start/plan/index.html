@@ -665,6 +665,140 @@ details.card.flow-details{padding-top:5px;padding-bottom:5px}
 .work-modes [hidden] {display:none}
 </style>
 <script id="tenpo-work-js">
+/* 開業準備と営業中のお店で共有する業務ヒアリング。 */
+(function () {
+  'use strict';
+  const catalog = {"groups": {"food": ["飲食店", "register booking shift supply orders", "Airレジ|Square POSレジ|スマレジ", "食べログ|ホットペッパーグルメ|TableCheck|ebica"], "takeaway": ["持ち帰り・物販", "register orders supply shift payment", "Airレジ|Square POSレジ|スマレジ", "STORES 予約|RESERVA"], "beauty": ["美容・施術", "booking customer shift time documents", "Square POSレジ|Airレジ", "SALON BOARD|Square 予約|STORES 予約|RESERVA"], "school": ["教室・運動", "booking customer payment documents calendar", "Square POSレジ|Airレジ", "hacomono|STORES 予約|RESERVA|Comiru"], "space": ["場所貸し", "booking calendar documents payment register", "Square POSレジ|Airレジ", "インスタベース|RESERVA|STORES 予約"], "life": ["暮らし・ペット", "booking customer calendar documents time", "Square POSレジ|スマレジ", "RESERVA pet|UNIPET|STORES 予約"]}, "sub": {"bistro": "booking register shift", "izakaya": "booking shift register", "bar": "register shift booking", "bento": "orders register supply", "cake": "orders supply register", "retail": "supply register orders", "nail": "booking customer calendar", "juku": "booking customer documents", "gym": "booking payment time", "gallery": "calendar booking documents", "pethotel": "booking calendar customer"}, "specials": {"juku": ["Comiru", "RESERVA", "STORES 予約"], "cooking": ["STORES 予約", "RESERVA", "Comiru"], "seitai": ["RESERVA", "STORES 予約", "SALON BOARD"], "seikotsu": ["RESERVA", "STORES 予約"], "shinkyu": ["RESERVA", "STORES 予約"], "petsalon": ["UNIPET", "RESERVA pet", "STORES 予約"], "pethotel": ["RESERVA pet", "RESERVA"]}, "jobs": {"booking": ["受付・確定", "変更・取消", "担当者と設備の空き", "定員・振替", "連泊・清掃"], "register": ["売上と取消", "日締め・差異", "入出金"], "payment": ["支払結果の照合", "返金と入金照合"], "shift": ["希望回収", "シフト作成・確定", "変更・共有"], "time": ["出退勤と休憩", "修正の申請・承認", "月締めと給与受渡し"], "finance": ["経費申請", "取引・科目照合", "月次締め・仕訳受渡し"], "supply": ["発注・受領", "分納・検品", "棚卸・差異"], "orders": ["新規注文の受付", "注文変更・取消", "受渡し・返金照合"], "customer": ["顧客履歴", "来店・会員の照合"], "inbox": ["問い合わせ受信", "返信・対応完了"], "promotion": ["口コミ確認・返信", "投稿・掲載"], "tasks": ["引き継ぎ・日報", "対応者と完了確認"], "calendar": ["確定予定の共有", "変更・取消の反映"], "documents": ["書類提出・回収", "署名依頼・催促", "締結・証跡保管"]}, "providers": {"SALON BOARD": {"route": "通知の実票確認", "coverage": "ネット予約の新規・変更・取消は店舗宛の実メールを照合。電話・来店・設備枠は元台帳で確認。", "url": "https://salonboard.com/function/"}, "ホットペッパーグルメ": {"route": "通知メール", "coverage": "店舗宛の即予約・変更・取消と予約リクエストを識別。電話・店側変更は元台帳と照合。", "url": "https://faq.restaurant-board.airregi.jp/hc/ja/articles/900004728323"}, "食べログ": {"route": "通知メール", "coverage": "ネット予約の変更・取消通知。元の予約番号と人数を照合。電話は別経路。", "url": "https://owner-support.tabelog.com/%E3%80%90%E3%83%8D%E3%83%83%E3%83%88%E4%BA%88%E7%B4%84%E7%AE%A1%E7%90%86%E7%94%BB%E9%9D%A2%E3%80%91%E4%BA%88%E7%B4%84%E3%81%AE%E5%A4%89%E6%9B%B4%2F%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%BB%E3%83%AB%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B-64ce834f2dc506001b804ea2"}, "TableCheck": {"route": "提携API", "coverage": "予約を扱うパートナー向け仕様。店舗契約と利用許可を確認。", "url": "https://tablecheck.atlassian.net/wiki/spaces/API/pages/4687527943"}, "ebica": {"route": "指定連携", "coverage": "グルメサイトコントローラーの対象媒体を確認。TENPO向けAPIの契約は要確認。", "url": "https://www.ebica.jp/solution/ebica-operation/"}, "Square 予約": {"route": "API", "coverage": "店舗別の予約・状態・担当・サービスを読取。全予約の閲覧権限と更新権限を個別に確認。", "url": "https://developer.squareup.com/reference/square/bookings-api/ListBookings"}, "STORES 予約": {"route": "条件付き読取API", "coverage": "対象プラン・利用申請が必要。予約情報の取得と変更受付は別。", "url": "https://reserve-faq.stores.jp/hc/ja/articles/28752603270297"}, "RESERVA": {"route": "条件付き読取API", "coverage": "対象プラン・有償オプション・利用審査。予約・顧客の取得範囲を確認。", "url": "https://support.reserva.be/hc/ja/articles/58757473729945"}, "インスタベース": {"route": "カレンダー経由", "coverage": "Googleカレンダーに自社予約・利用不可・準備清掃の枠がすべて出るとは限らない。", "url": "https://support.instabase.jp/hc/ja/articles/360001632112"}, "hacomono": {"route": "契約API", "coverage": "会員・予約等は契約で利用できる機能を確認。会費請求や振替の移行は別に試験。", "url": "https://www.hacomono.jp/features/hacomono-api"}, "Comiru": {"route": "専用台帳", "coverage": "欠席・振替・月謝は元の教室台帳で確認。TENPOが使える汎用APIは未確認。", "url": "https://comiru.co/lp/school/"}, "UNIPET": {"route": "専用台帳", "coverage": "ペット別カルテ・指名・予約を扱う。外部読取や医療履歴の移行は未確認。", "url": "https://lp.onehomeplus.jp/"}, "RESERVA pet": {"route": "契約確認", "coverage": "トリミング・預かり用。一般RESERVAのAPI契約がこの商品にも適用されるか個別に確認。", "url": "https://pet.reserva.be/"}, "Airレジ": {"route": "条件付き読取API", "coverage": "店舗別に取引・訂正・取消・精算データ。レジ締め時刻と複数端末の精算を照合。TENPOの接続可否は要確認。", "url": "https://faq.airregi.jp/hc/ja/articles/48202752451353"}, "Square POSレジ": {"route": "API", "coverage": "決済と返金を外部IDで別々に照合。現金・手数料・入金額は別集計。", "url": "https://developer.squareup.com/reference/square/payments-api/list-payment-refunds"}, "スマレジ": {"route": "API", "coverage": "契約ID・店舗・スコープに応じて取引、精算、在庫変動を取得。", "url": "https://developers.smaregi.dev/platform-api-reference/apis/pos"}, "Shopify": {"route": "API", "coverage": "注文・取消・返金と在庫をそれぞれの権限で確認。取得できる履歴期間に注意。", "url": "https://shopify.dev/docs/api/admin-graphql/latest/queries/order"}, "Uber Eats": {"route": "提携API", "coverage": "承認を受けたアプリの注文通知。受付時刻・取消・返金・配達状態を別々に照合。", "url": "https://developer.uber.com/docs/eats/references/api/webhooks.orders-notification"}, "Airシフト": {"route": "指定連携", "coverage": "希望収集・確定表はAirシフト。一部勤怠はfreeeとの指定連携。TENPOへの確定シフト配信は未確認。", "url": "https://faq.airshift.jp/hc/ja/articles/8729124240153"}, "シフトボード": {"route": "指定連携", "coverage": "スタッフのシフト希望をAirシフトで集める。従業員の個人予定と確定表は別。", "url": "https://faq.airshift.jp/hc/ja/articles/42464925111961"}, "KING OF TIME": {"route": "API", "coverage": "日別勤怠等のWebAPI。企業の許可、対象従業員、取得可能時間帯・件数を確認。", "url": "https://www.kingoftime.jp/developer.kingoftime.jp/"}, "ジョブカン勤怠管理": {"route": "指定連携", "coverage": "ジョブカン給与等との対応項目は公開。TENPOから使える汎用勤怠読取は要確認。", "url": "https://jobcan.zendesk.com/hc/ja/articles/12254738827545"}, "freee人事労務": {"route": "API", "coverage": "事業所・従業員・勤怠の権限と契約を確認。打刻、修正、月締め、給与反映を別々に突合。", "url": "https://developer.freee.co.jp/release-note/8671"}, "SmartHR": {"route": "API・Webhook", "coverage": "従業員情報・人事イベント。対象の勤怠機能・給与契約は別途確認。", "url": "https://developer.smarthr.jp/api/about_webhook"}, "freee会計": {"route": "API", "coverage": "事業所を指定し取引・科目を照合。税区分、締め後の訂正、再送を検証する。", "url": "https://developer.freee.co.jp/startguide/getpost"}, "マネーフォワード クラウド経費": {"route": "API", "coverage": "経費明細・申請を利用権限内で扱う。会計での仕訳確定は別工程。", "url": "https://expense.moneyforward.com/api/index"}, "クラウドサイン": {"route": "API・Webhook", "coverage": "所属チームから依頼した書類の締結・取消等。外部から受領した書類の網羅は別途確認。", "url": "https://help.cloudsign.jp/ja/articles/417935"}, "電子印鑑GMOサイン": {"route": "契約API・Webhook", "coverage": "契約と権限ごとに送付・進行・締結済み文書の取得を確認。", "url": "https://helpcenter.gmosign.com/hc/ja/articles/900005934763"}, "Google ドライブ": {"route": "API", "coverage": "許可されたファイルの閲覧・保存。署名の本人確認・締結証拠は署名サービス側。", "url": "https://developers.google.com/identity/protocols/oauth2/scopes"}, "Google カレンダー": {"route": "API", "coverage": "許可された予定表の変更・削除を増分取得。担当・設備・定員は予約元と照合。", "url": "https://developers.google.com/workspace/calendar/api/guides/sync"}, "LINE公式アカウント": {"route": "API・Webhook", "coverage": "公式アカウントの受信と返信。個人LINEや既存グループの希望を遡る用途は対象外。", "url": "https://developers.line.biz/ja/docs/messaging-api/receiving-messages/"}, "Google ビジネス プロフィール": {"route": "承認制API", "coverage": "許可された店舗プロフィールの口コミ取得・返信。事業者の権限とプロジェクト承認が必要。", "url": "https://developers.google.com/my-business/content/prereqs?hl=en"}, "PayPay": {"route": "加盟店API／通知", "coverage": "対応する決済契約と店頭支払通知を区別。支払と返金を別イベントとして照合。", "url": "https://www.paypay.ne.jp/opa/doc/jp/v1.0/dynamicqrcode"}, "Square": {"route": "API", "coverage": "加盟店・店舗・決済IDを照合。端末での決済実行・返金は明示操作が必要。", "url": "https://developer.squareup.com/reference/square/payments-api/list-payment-refunds"}, "Stripe": {"route": "API", "coverage": "決済と返金の状態を対応付ける。返金処理中や失敗を完了扱いしない。", "url": "https://support.stripe.com/questions/how-do-i-issue-refunds"}, "BtoBプラットフォーム 受発注": {"route": "提携確認", "coverage": "取引先ごとに受発注・納品・検品の対応範囲を確認。請求書向け仕様との混同に注意。", "url": "https://corp.infomart.co.jp/business/data/api/"}, "BtoBプラットフォーム 請求書": {"route": "提携API", "coverage": "請求書データ連携の協業窓口あり。受発注や送金とは別の契約。", "url": "https://www.infomart.co.jp/products/cooperation/seikyu-api.asp"}, "Gmail": {"route": "API・転送", "coverage": "店舗用メールの転送、または権限を限定したGmail API。監視の更新と履歴欠落時の再取得が必要。", "url": "https://developers.google.com/workspace/gmail/api/guides/push"}, "Google スプレッドシート": {"route": "API", "coverage": "許可された表とセル範囲を読む。店の列名・確定版・削除行を決める。", "url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet"}, "Dropbox": {"route": "API", "coverage": "指定フォルダーの更新・削除を読む。ファイル移動・権限取消も確認。", "url": "https://developers.dropbox.com/detecting-changes-guide"}, "Slack": {"route": "API", "coverage": "許可された会話を取得。非公開チャンネル・履歴の制限を確認。", "url": "https://docs.slack.dev/messaging/retrieving-messages/"}, "Outlook カレンダー": {"route": "API", "coverage": "指定した予定表・期間の差分を取得。変更・削除と再認可を確認。", "url": "https://learn.microsoft.com/en-us/graph/delta-query-events?view=graph-rest-1.0"}, "Chatwork": {"route": "API", "coverage": "許可されたルームのメッセージ・タスク。利用者と担当者を照合。", "url": "https://developer.chatwork.com/docs/getting-started"}, "kintone": {"route": "API", "coverage": "アプリ・レコード・フィールドの権限に従う。店舗ごとのフィールド対応が必要。", "url": "https://cybozu.dev/ja/kintone/docs/rest-api/overview/authentication/"}, "Notion": {"route": "API・Webhook", "coverage": "共有されたページ・データの変更を検出。連携先に共有されている範囲を確認。", "url": "https://developers.notion.com/reference/webhooks"}, "Google 広告": {"route": "API", "coverage": "開発者トークン・対象広告アカウント・OAuthが必要。費用の読取と広告配信は別操作。", "url": "https://developers.google.com/google-ads/api/docs/api-policy/developer-token"}, "Eight": {"route": "手動ファイル", "coverage": "契約に応じた名刺データのダウンロード。CSVは手動移行として扱う。", "url": "https://eight.zendesk.com/hc/ja/articles/360001523036"}, "一休.comレストラン": {"route": "通知メール候補", "coverage": "指定メールのCC設定例あり。全変更・取消が実店舗のメールに出るか照合。", "url": "https://faq.restaurant-board.airregi.jp/hc/ja/articles/360015373773"}, "STORES ネットショップ": {"route": "申請制API", "coverage": "開発パートナー登録・対象ショップの設定後、在庫・受発注などの対象操作を確認。", "url": "https://faq.stores.jp/hc/ja/articles/28207143147545"}, "STORES レジ": {"route": "申請制API", "coverage": "ネットショップ・レジ向け仕様あり。レジ取引・締め・返品で使える項目を店舗契約で照合。", "url": "https://faq.stores.jp/hc/ja/articles/28207143147545"}, "らくしふ": {"route": "指定連携・手動ファイル", "coverage": "既存勤怠との連携と勤怠CSV出力を確認。TENPOが確定シフトにアクセスできるかは要照会。", "url": "https://rakushifu.jp/function/attendance/"}, "マネーフォワード クラウド債務支払": {"route": "API", "coverage": "経費と債務支払の公式仕様あり。請求・支払依頼の権限と確定・送金の境界を確認。", "url": "https://github.com/moneyforward/expense-api-doc"}, "Microsoft Planner": {"route": "API", "coverage": "許可されたプラン内のタスク。担当者・完了と店舗権限を照合。", "url": "https://learn.microsoft.com/en-us/graph/api/planner-post-tasks?view=graph-rest-1.0"}, "Google Tasks": {"route": "API", "coverage": "対象リストのタスクを扱う。共有先と完了状態を確認。", "url": "https://developers.google.com/workspace/tasks/reference/rest/v1/tasks/insert"}, "Google Meet": {"route": "API", "coverage": "会議スペースの作成。日程、招待、出席を別に確認。", "url": "https://developers.google.com/workspace/meet/api/guides/manage-meeting-spaces"}, "Airbnb": {"route": "カレンダー経由", "coverage": "iCalでカレンダーを同期。遅延・予約ブロックの扱いを確認。顧客・売上・即時在庫は別。", "url": "https://www.airbnb.jp/help/article/99"}, "RECORE": {"route": "有償API", "coverage": "小売・買取の在庫などは契約範囲・料金・件数を確認。査定と本人確認の代替は未検証。", "url": "https://recore-pos.com/price_retail/"}, "Instagram（プロ）": {"route": "API・Webhook", "coverage": "許可されたプロアカウントのメッセージ・メンション。投稿公開は別の権限。", "url": "https://developers.facebook.com/documentation/business-messaging/instagram-messaging/changelog"}}, "extra": {"documents": ["クラウドサイン", "電子印鑑GMOサイン", "Google ドライブ", "SmartHR"], "time": ["KING OF TIME", "freee人事労務", "ジョブカン勤怠管理", "SmartHR"], "customer": ["LINE公式アカウント"], "orders": ["Uber Eats", "Shopify", "Square"], "promotion": ["Google ビジネス プロフィール", "Instagram（プロ）"], "tasks": ["LINE公式アカウント", "Google カレンダー"]}, "limits": {"common": {"documents": "提出・確認と署名済み書類の保管まで。本人確認付き電子署名・タイムスタンプや締結証明は外部署名サービスで行います。", "time": "打刻・修正承認・受け渡しまで。残業規則・休憩・締め後訂正は給与担当と突合が必要です。", "finance": "TENPOの日々の記録から経理に渡すところまで。申告、銀行振込、会計サービス上での確定は別工程です。", "shift": "同じ人の重複、休憩、急な欠勤、確定表がスタッフに届くところまで店舗別に確認します。", "payment": "決済代行の契約・入金や返金は決済会社に残ります。"}, "beauty": {"booking": "TENPO運用の開発版では担当者1名と設備1台を同時に確保できます。HPB・電話との自動突合や、お客様向けの空き枠公開は未検証です。"}, "school": {"booking": "定員、欠席、振替、回数券の残数を確認。月謝の振替や口座引き落としは別工程です。"}, "space": {"booking": "外部の予約に、自社受付、搬入・清掃の時間を加えて枠を照合します。"}, "life": {"booking": "飼い主、個体、スタッフ、預かり区画を区別。多頭・日またぎの空きは元の台帳で確認します。"}, "food": {"booking": "電話・ネット・来店を合算して席を確認。外部の予約サイトへの空席の書き戻しは別工程です。"}, "seikotsu": {"booking": "自費施術の予約が対象です。保険請求やレセコンは継続して使用します。"}, "shinkyu": {"booking": "予約と施術枠が対象です。施術録や保険請求の移行は別途検証します。"}}, "profiles": {"retail": {"register": ["スマレジ", "Airレジ", "Square POSレジ", "RECORE"], "supply": ["スマレジ", "Shopify", "RECORE"]}, "bistro": {"booking": ["食べログ", "ホットペッパーグルメ", "TableCheck", "一休.comレストラン"]}, "izakaya": {"booking": ["ホットペッパーグルメ", "食べログ", "ebica"]}, "bento": {"orders": ["Uber Eats", "Square", "STORES ネットショップ"]}, "pethotel": {"calendar": ["Google カレンダー", "Outlook カレンダー"]}}, "minors": {"food": {"cafe": "カフェ・喫茶", "noodle": "ラーメン・カレー・そばなどの専門店", "restaurant": "食堂・定食屋・レストラン", "bistro": "予約が中心のレストラン・ビストロ", "izakaya": "居酒屋", "bar": "バー・スナック"}, "takeaway": {"bento": "弁当・惣菜", "cake": "パン・ケーキ・菓子", "stand": "コーヒーやドリンクのスタンド", "retail": "雑貨・花などの物販"}, "beauty": {"hair": "美容室・理容室", "nail": "ネイル・まつげ", "esthe": "エステ", "relax": "リラクゼーション・もみほぐし", "seitai": "整体", "seikotsu": "整骨院・接骨院", "shinkyu": "鍼灸院"}, "school": {"juku": "学習塾", "cooking": "料理教室", "yoga": "ヨガ・ピラティス", "gym": "パーソナルジム"}, "space": {"rental": "レンタルスペース", "studio": "撮影スタジオ", "gallery": "ギャラリー"}, "life": {"petsalon": "ペットサロン（トリミング）", "pethotel": "ペットホテル・預かり"}}};
+  const methods = {service:'サービスで管理',mixed:'サービスと紙・電話などを併用',paper:'紙・電話・口頭',sheet:'表計算',none:'まだ始めていない'};
+  const unique = items => [...new Set(items.filter(Boolean))];
+  const serviceMethod = method => method === 'service' || method === 'mixed';
+  function candidates(major, minor, job) {
+    const group = catalog.groups[major];
+    let early = catalog.extra[job.job] || [];
+    if (job.job === 'booking') early = catalog.specials[minor] || (group ? group[3].split('|') : []);
+    if (job.job === 'register' && group) early = group[2].split('|');
+    return unique([...(catalog.profiles[minor]?.[job.job] || []), ...early, ...job.providers]);
+  }
+  function open(host, options, data, onDone) {
+    const active = () => host.isConnected && (!options.active || options.active());
+    const {storeId,rpc} = options;
+    let record, draft, major, minor, job, operation, method, current, mode, provider, saving = false;
+    function el(parent, tag, value) {
+      const node=document.createElement(tag);
+      if(value != null) node.textContent=value;
+      parent.append(node); return node;
+    }
+    function button(parent, title, act, main) {
+      const node=el(parent,'button',title); node.type='button'; node.className=main?'en-pri btn dark':'en-sub btn ghost'; node.onclick=act; return node;
+    }
+    function status(text) { const p=el(host,'p',text); p.setAttribute('role','status'); return p; }
+    function select(parent, key, title, pairs, value, fn) {
+      const label=el(parent,'label',title), input=el(label,'select'); input.dataset.intake=key;
+      for(const [id,name] of pairs) { const option=el(input,'option',name); option.value=id; }
+      input.value=value || ''; input.onchange=()=>fn(input.value);
+      input.disabled=!data.editable; return input;
+    }
+    const heading = title => {host.replaceChildren();el(host,'h2',title);el(host,'p',data.store);};
+    function showProvider(parent,name) {
+      const service=catalog.providers[name];
+      if(!name) return;
+      if(!service){el(parent,'p','このサービスの自動取込は要調査です。現行の台帳を確認します。');return;}
+      el(parent,'strong',service.route); el(parent,'p',service.coverage);
+      const link=el(parent,'a','提供元の仕様を見る');link.href=service.url;link.target='_blank';link.rel='noreferrer';
+    }
+    function chooseJob(id) {
+      job=data.jobs.find(j=>j.job===id);
+      const old= record.answers[id] || draft?.answers?.[id] || {};
+      operation=old.operation || ''; method=old.method || '';current=old.current || '';
+      const choice=job.mode ? job : options.suggestions?.[id] || job;
+      mode=choice.mode || '';provider=choice.provider || '';
+    }
+    function first() {
+      heading('最初に整えたい仕事');
+      select(host,'major','業種',[['','選んでください'],...Object.entries(catalog.groups).map(([id,g])=>[id,g[0]])],major,v=>{major=v;minor='';job=null;first();});
+      if(major){
+        select(host,'minor','業態',[['','業種だけで進む'],...Object.entries(catalog.minors[major])],minor,v=>{minor=v;first();});
+        const preferred=(catalog.sub[minor] || catalog.groups[major][1]).split(' ');
+        const order=unique([...preferred,...data.jobs.map(j=>j.job)]);
+        select(host,'job','いちばん整えたい仕事',[['','選んでください'],...order.map(id=>[id,data.jobs.find(j=>j.job===id).label])],job?.job,v=>{if(v)chooseJob(v);else job=null;first();});
+      }
+      if(draft) status('開店準備中に残した回答です。店舗に保存する前に内容を確認できます。');
+      if(job) button(host,data.editable?'今の運用へ':'回答を見る',second,true);
+      button(host,'業務一覧に戻る',onDone);
+    }
+    function serviceInput(parent,key,title,name,write,changed) {
+      const names=candidates(major,minor,job), other=!!name && !names.includes(name);
+      const sel=select(parent,key,title,[['','選んでください'],...names.map(n=>[n,n]),['__other','その他のサービス']],other?'__other':name, v=>{
+        write(v==='__other'?'':v); custom.hidden=v!=='__other';input.value=''; if(!custom.hidden)input.focus();changed?.();});
+      const custom=el(parent,'label','サービス名'),input=el(custom,'input');input.type='text'; input.maxLength=60;input.dataset.intake=key+'-other';
+      input.disabled=!data.editable;custom.hidden=!other;input.value=other?name:'';input.oninput=()=>{write(input.value.trim());changed?.();};return sel;
+    }
+    function second() {
+      heading(job.label+'の今の運用');
+      select(host,'operation','優先する作業',[['','選んでください'],...catalog.jobs[job.job].map(v=>[v,v])],operation,v=>{operation=v;});
+      select(host,'method','今はどうしていますか？',[['','選んでください'],...Object.entries(methods)],method,v=>{
+        if(!serviceMethod(v))current='';method=v;second();});
+      if(serviceMethod(method)) serviceInput(host,'current','現在使っているサービス',current,v=>{current=v;});
+      button(host,'利用方法を確認する',()=>{
+        if(!operation||!method||(serviceMethod(method)&&!current)){host.querySelector('[role=status]')?.remove();status('優先する作業と今の運用を選んでください。サービス利用中の場合は名前も入力します。');return;}
+        third();
+      },true);
+      button(host,'業種・仕事に戻る',first);
+    }
+    function third() {
+      heading(job.label+'で使う方法');
+      el(host,'p',operation+' ／ '+methods[method]+(current?' ／ '+current:''));
+      select(host,'mode','今後この仕事をどこで管理しますか？',[['','選んでください'],['external','外部サービスを使う'],['tenpo','TENPOで管理する']],mode,v=>{mode=v;if(v==='external'&&!provider)provider=current;third();});
+      const details=el(host,'section');
+      if(mode==='external'){
+        const svc=el(host,'div');host.insertBefore(svc,details);
+        serviceInput(svc,'provider','使うサービス',provider,v=>{provider=v;},()=>{details.replaceChildren();showProvider(details,provider);});
+        showProvider(details,provider);
+        el(host,'p','契約・権限と実データの照合が済むまで、元のサービスを使います。');
+      }
+      if(mode==='tenpo'){
+        el(details,'strong','TENPOで扱える範囲');el(details,'p',job.native_note);el(details,'p',job.boundary);
+        const gap=(catalog.limits[minor]||catalog.limits[major])?.[job.job] || catalog.limits.common[job.job];
+        if(gap)el(details,'p',gap);
+      }
+      if(data.editable)button(host,options.draft?'この端末に下書き保存':'この店舗の設定を保存',save,true);
+      button(host,'今の運用に戻る',second);button(host,'業務一覧に戻る',onDone);
+    }
+    async function save() {
+      if(saving||!active())return;
+      if(!mode||(mode==='external'&&!provider)){host.querySelector('[role=status]')?.remove();status('使う方法とサービスを選んでください。');return;}
+      saving=true;host.querySelectorAll('button,select,input').forEach(e=>e.disabled=true);
+      try{
+        const res=await rpc('work_intake_set',{p_store:storeId,p_major:major,p_minor:minor||null,p_job:job.job,p_method:method,p_current:current||null,
+          p_operation:operation,p_mode:mode,p_provider:mode==='external'?provider:null,p_rev:record.rev,p_mode_rev:job.rev});
+        if(!active())return;
+        if(!res||res.store_id!==storeId||!['saved','unchanged','conflict'].includes(res.outcome))throw Error('invalid_response');
+        if(res.outcome!=='conflict') options.onIntakeSaved?.(job.job);
+        await onDone(res.outcome==='conflict'?'別の端末で変更されました。最新の内容を開き直してください。':options.draft?'開店前の下書きに残しました。':'最優先の仕事と利用方法を保存しました。');
+      }catch(e){if(active()){
+        third();status(/forbidden|JWT|login_required/i.test(String(e?.message))?'この店舗を編集する権限を確認してください。':'保存できませんでした。入力を残しています。通信を確認して再試行してください。');
+      }}finally{saving=false;}
+    }
+    async function load(){
+      host.replaceChildren();status('ヒアリングの回答を確認しています。');
+      try{
+        record=await rpc('work_intake_get',{p_store:storeId});
+        if(!active())return;
+        if(record?.store_id!==storeId||!record.answers)throw Error('invalid_response');
+        draft=data.editable ? options.intakeSuggestion : null;
+        const source=record.priority ? record : draft || record;
+        major=source.major || options.major || '';if(!catalog.groups[major])major='';
+        minor=source.minor || options.minor || '';if(!catalog.minors[major]?.[minor])minor='';
+        const recommended=source.priority||options.firstJob;
+        if(data.jobs.some(j=>j.job===recommended)) chooseJob(recommended);
+        first();
+      }catch(e){if(active()){heading('業務ヒアリング');status('店舗の回答を読み込めませんでした。');button(host,'もう一度開く',load);button(host,'業務一覧に戻る',onDone);}}
+    }
+    return load();
+  }
+  window.TenpoWorkHearing={open,candidates};
+})();
+
 /* STARTとOSの同じ店舗で使う業務別の希望。決済・予約・外部認可を起動しない。 */
 (function () {
   'use strict';
@@ -672,7 +806,7 @@ details.card.flow-details{padding-top:5px;padding-bottom:5px}
   function open(host, options) {
     const { storeId, rpc, onClose } = options;
     const active = () => host.isConnected && (!options.active || options.active());
-    let data, current, saving = false;
+    let data, current, salon = false, saving = false;
     function add(parent, tag, text) {
       const el = document.createElement(tag);
       if (text !== undefined) el.textContent = text;
@@ -707,9 +841,16 @@ details.card.flow-details{padding-top:5px;padding-bottom:5px}
       add(host, 'p', data.editable ? '使いたい業務から選べます。後から変更できます。' : 'この店舗で選んでいる方法を確認できます。');
       if (options.draft) message('開店前の下書きをこの端末に残します。計画をアカウントに保存すると引き継げます。');
       if (notice) message(notice);
+      if (window.TenpoWorkHearing) {
+        const hearing=button(host,'業種と今の運用から選ぶ',()=>window.TenpoWorkHearing.open(host,options,data,load));
+        hearing.dataset.hearing='1';
+      }
       for (const job of data.jobs) {
         const b = button(host, job.label + '　' + statusLabel(job), () => edit(job));
         b.dataset.work = job.job;
+        if (salon && options.appointments && job.job==='booking' && job.mode==='tenpo') {
+          button(host,'施術予約台帳を開く',()=>options.appointments(host,{storeId,rpc,onClose:load,editable:data.editable}));
+        }
         const draft = options.suggestions?.[job.job];
         if (!job.mode && draft?.mode) b.append(document.createTextNode('（下書き　' + statusLabel(draft) + '）'));
       }
@@ -785,9 +926,17 @@ details.card.flow-details{padding-top:5px;padding-bottom:5px}
       data = null; current = null; host.replaceChildren(); message(errorText(err));
       button(host, 'もう一度確認する', load); button(host, '閉じる', onClose);
     }
-    async function load() {
+    async function load(notice) {
       host.replaceChildren(); message('店舗の設定を確認しています。');
-      try { const result=valid(await rpc('work_modes_get',{p_store:storeId})); if(active()) { data=result; list(); } }
+      try { const result=valid(await rpc('work_modes_get',{p_store:storeId})); if(active()) { data=result;
+        if(options.appointments && data.jobs.some(j=>j.job==='booking'&&j.mode==='tenpo')){
+          salon=options.major==='beauty';
+          try {const intake=await rpc('work_intake_get',{p_store:storeId});
+            if(intake?.store_id===storeId && intake.major)salon=intake.major==='beauty';}catch{}
+          if(!active())return;
+        }
+        if(options.startHearing && window.TenpoWorkHearing){options.startHearing=false;await window.TenpoWorkHearing.open(host,options,data,load);}
+        else list(typeof notice==='string'?notice:''); } }
       catch(err) { if(active()) failed(err); }
     }
     host.classList.add('work-modes');
@@ -2368,7 +2517,7 @@ function ivMemo(){const c=IV.calculationInput(IVS),v=id=>IV.valueOf(IVS,id),pr=v
  const R=[['来てほしい場面',v('purpose'),'purpose'],[ivLabel('mainProduct'),v('mainProduct'),'mainProduct'],['仕事に使える時間',tk,wh||!bh?'workingHours':'businessHours'],['運営する人',v('operators')||(()=>{const z=IV.weekStats(v('schedule'));return z?`あなたが立つ 週${z.me}回・人に任せる 週${z.st}回`:({yes:'自分もお店で働く',no:'人に任せる'}[v('selfWork')]||null)})(),'schedule'],['大切にしたいこと',pr.mustKeep||null,'priorities'],['調整できること',pr.canAdjust||null,'priorities']];
  const missL={businessType:'お店の形',salesModel:'売上の形'};
  return ivHead()+`<div class="wrap fade">${ivBanner()}${face(just?'残しました':'おかえりなさい','ここからは、1人で考えなくて大丈夫です','いまの答えを、5項目のメモにまとめました。物件やメニューを選ぶときに、立ち返る所です。')}
- <div class="card"><div class="kh">${ic('ans',20)}<h2>5項目のメモ</h2></div><p class="lead">迷う所は「未定」のままで進めます。行を押すと書けます。</p>
+ <button class="btn ghost" data-tl="tool:hearing">開店後、最初に整えたい仕事を選ぶ</button><div class="card"><div class="kh">${ic('ans',20)}<h2>5項目のメモ</h2></div><p class="lead">迷う所は「未定」のままで進めます。行を押すと書けます。</p>
  ${R.map((r,i)=>`<button class="nrow" data-ivedit="${r[2]}" data-ivret="memo"><span class="nn ${r[1]?'okc':''}">${i<4?i+1:5}</span><span class="nt2"><small>${r[0]}</small><b>${r[1]?esc(r[1]):'未定'}</b></span>${r[1]?'':'<span class="tag unk">＋ 書く</span>'}<em>›</em></button>`).join('')}</div>
  ${c.ready?`<div class="card"><h2>計算できる条件がそろいました</h2><p class="lead">いまの答えから、月の売上と家賃を払う前に残る額を、仮の数字で出せます。聞いていない所（原価や営業日数など）は仮で置き、根拠と変え方を一緒に見せます。</p><button class="btn dark" data-ivplan="1">計画を見る</button></div>`
  :`<div class="card"><h2>売上と、家賃を払う前に残る額</h2><p class="lead">条件を確かめると計算できます。いま足りないのは、次の答えです。未定の所を、ほかの数字で埋めることはしません。</p>
@@ -2927,7 +3076,8 @@ function preSheet(){const s=st();s.pre=s.pre||{date:'',who:'',ck:{},fix:[]};cons
  <div class="field"><input id="pre_f" placeholder="例：伝票を置く場所がない"></div><button class="btn ghost" id="pre_fa">＋ 直す所を足す</button><div class="shf"><button class="btn dark" id="pre_s">残す</button></div>`);
  const keep=()=>{p.date=$i('pre_d').value;p.who=$i('pre_w').value.trim()};
  $i('pre_fa').onclick=()=>{const t=$i('pre_f').value.trim();if(!t)return;keep();p.fix.push({t});save();preSheet()};$i('pre_s').onclick=()=>{keep();log('プレオープンの段取りを残した');save();render();closeSheet();toast('残しました')}}
-async function workModeSheet(){
+async function workModeSheet(startHearing=false){
+ const pref={startHearing:startHearing===true,major:IVS&&IV.valueOf(IVS,'category'),minor:IVS&&IV.valueOf(IVS,'businessType')};
  openSheet('<h3>開店後の業務設定</h3><div id="work_mode_host"></div>');
  const host=$i('work_mode_host');
  const state=S;
@@ -2940,6 +3090,20 @@ async function workModeSheet(){
    const localRpc=async(fn,a)=>{
      if(!active())throw Error('forbidden');
      if(fn==='work_modes_get')return snapshot();
+     if(a.p_store!==storeId)throw Error('forbidden');
+     const record=state._workIntakeDraft||{store_id:storeId,answers:{},rev:0};
+     if(fn==='work_intake_get')return {...record,store_id:storeId,editable:true};
+     if(fn==='work_intake_set'){
+       const prevMode=state._workModeDraft, prevIntake=state._workIntakeDraft;
+       const answer={operation:a.p_operation,method:a.p_method,current:a.p_current};
+       const item={major:a.p_major,minor:a.p_minor,priority:a.p_job,rev:record.rev+1,answers:{...record.answers,[a.p_job]:answer}};
+       state._workModeDraft={...prevMode,[a.p_job]:{mode:a.p_mode,provider:a.p_provider}};
+       state._workIntakeDraft=item;
+       try {save();const val=JSON.parse(localStorage.getItem(KEY)||'{}');
+         if(JSON.stringify(val._workIntakeDraft)!==JSON.stringify(item)||JSON.stringify(val._workModeDraft)!==JSON.stringify(state._workModeDraft))throw Error();
+       } catch(e){state._workModeDraft=prevMode;state._workIntakeDraft=prevIntake;throw Error('local_save');}
+       return {...item,store_id:storeId,outcome:'saved'};
+     }
      if(fn!=='work_mode_set'||a.p_store!==storeId||!jobs.some(j=>j.job===a.p_job))throw Error('bad_choice');
      const previous=state._workModeDraft,drafts={...previous};
      if(a.p_mode) drafts[a.p_job]={mode:a.p_mode,provider:a.p_provider};
@@ -2952,7 +3116,7 @@ async function workModeSheet(){
      } catch(e){state._workModeDraft=previous;throw Error('local_save');}
      return {...snapshot(),outcome:'saved'};
    };
-   await window.TenpoWorkModes.open(host,{storeId,rpc:localRpc,active,draft:true,onClose:closeSheet});
+   await window.TenpoWorkModes.open(host,{...pref,storeId,rpc:localRpc,active,draft:true,onClose:closeSheet});
    if(active()){const sign=document.createElement('button');sign.className='btn ghost';sign.dataset.accopen='1';sign.textContent='計画をアカウントに保存する';host.after(sign);}
    return;
  }
@@ -2962,7 +3126,11 @@ async function workModeSheet(){
    const plan=await accRpc('start_get');
    if(!active())return;
    if(!plan?.exists||!plan.store_id)throw Error('missing_store');
-   await window.TenpoWorkModes.open(host,{storeId:plan.store_id,rpc:accRpc,active,onClose:closeSheet,
+   await window.TenpoWorkModes.open(host,{...pref,storeId:plan.store_id,rpc:accRpc,active,onClose:closeSheet,intakeSuggestion:state._workIntakeDraft,
+     onIntakeSaved:job=>{const draft=state._workIntakeDraft;if(draft?.answers){
+       delete draft.answers[job];const remaining=Object.keys(draft.answers);
+       if(!remaining.length)delete state._workIntakeDraft;else if(draft.priority===job)draft.priority=remaining[0];}
+       if(state._workModeDraft)delete state._workModeDraft[job];save();},
      suggestions:state._workModeDraft,
      onSaved:job=>{if(state._workModeDraft?.[job]){delete state._workModeDraft[job];save();}}
    });
@@ -3027,7 +3195,7 @@ function meWipe(){const reg=PUB&&S._acc&&ACCU;
   try{[KEY,KEY+':before-account',IV.STORAGE_KEY,IV.STORAGE_KEY+':backup',IV.STORAGE_KEY+':before-account',ORGLATER,ACCBASE,JOINK].forEach(k=>localStorage.removeItem(k))}catch(e){}location.replace(location.pathname)}}
 const HBTN=`<button class="hbtn" data-tl="me:" aria-label="あなたの登録"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.300 1.800 7.500 5.400"/></svg></button>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(b){const[a,...r]=b.dataset.tl.split(':'),v=r.join(':'),s=PUB&&!S._u?null:st();
-  if(a==='me'){meSheet();return}if(a==='org'){accOrgSheet();return}if(a==='guide'){guideSheet();return}if(a==='export'){meExport();return}if(a==='wipe'){meWipe();return}if(a==='tool'&&v==='modes'){workModeSheet();return}if(!s)return;
+  if(a==='me'){meSheet();return}if(a==='org'){accOrgSheet();return}if(a==='guide'){guideSheet();return}if(a==='export'){meExport();return}if(a==='wipe'){meWipe();return}if(a==='tool'&&(v==='modes'||v==='hearing')){workModeSheet(v==='hearing');return}if(!s)return;
   if(a==='td'){tdSheet(v);return}if(a==='tdadd'){tdEdit(null,true);return}if(a==='tde'){tdEdit(v);return}if(a==='tdc'){tdToggle(v);return}
   if(a==='tool'){TOOL[v]();return}if(a==='ct'){ctEdit(v);return}
   if(a==='qtpick'){const q=s.qt.find(x=>x.id===v);s.qt.forEach(x=>{if(x.cat===q.cat)x.pick=x.id===v});s.m=s.m||{unM:3,seiM:3};s.m[q.cat]=q.amt;log(`見積もりを選んだ（${esc(q.n)}・${man(q.amt)}）。開業資金に入れた`);save();render();qtSheet();return}
