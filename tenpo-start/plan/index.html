@@ -3429,6 +3429,7 @@ function pjFacts(p){const s=st(),a=p.ai||{},ini=ppInit(p),k=s.k||{},o=nxPlan();
   let plan=null;
   if(condOn()&&cur!=='b'){const n=hmNeed(p.rent),f=vals(),w=wishOf(),own=ivv('ownFundsYen');
    plan={biz:(P[cur]&&P[cur].biz)||null,seats:pfSeatShop()?f.seats:null,price_per_guest:f.price||null,open_days_per_month:f.days||null,hours:k.hours||null,lunch:o.lunch!=null?o.lunch:null,night:o.night!=null?o.night:null,main_product:o.prod||null,must:k.must||null,flex:k.flex||null,who:k.who||null,second_store:ivv('experience')==='operating',own_funds:own!=null?own:null,
+    staffing_assumptions:{additional_people_in_seated_shop:cur==='a'?(f.extra??null):null,helper_hours_daily:f.staffH??null,simultaneous_service_workers:cur==='c'?(f.staff??null):null,takeaway_team:cur==='t'?(f.team??null):null},
     not_willing:Object.entries(w.no||{}).filter(([,v])=>v).map(([x])=>({seats:'席を増やす',lunch:'昼を足す',price:'金額を上げる'}[x])).filter(Boolean)};
    if(n){const r=n.r,sh=p.tsubo&&f.perTsubo&&pfSeatShop()?Math.round(p.tsubo*f.perTsubo):null;
     if(r.inc)Object.assign(calc,{other_income_monthly:r.inc,other_income_note:'売上のほかに毎月入るお金（場所の貸し出しなど）。家賃を払う前に残る額には入れてある。売上と、家賃÷売上には入れていない'});
@@ -3441,7 +3442,7 @@ function pjFacts(p){const s=st(),a=p.ai||{},ini=ppInit(p),k=s.k||{},o=nxPlan();
    if(own!=null&&ini)calc.own_funds_minus_contract_cost=own-ini.t}
   const others=(s.pp||[]).filter(x=>x.id!==p.id&&!isEx(x)&&mkOf(x)!=='out').slice(-4).map(x=>{let j=null;try{j=ppJudge(x)}catch(e){}return{name:x.n,monthly_pay:x.rent,area_tsubo:x.tsubo||null,floor:x.floor||null,need_per_day:j?j.n.need:null}});
   return{listing,plan,calc,others}}
-function pjHash(F){const t=JSON.stringify([F.listing,F.plan,F.calc]);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)}
+function pjHash(F){const t=JSON.stringify([2,F.listing,F.plan,F.calc,F.others]);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)}
 const pjData=p=>p&&p.jg&&p.jg.d?p.jg.d:null;
 const PJ_V={'有力':'ok','条件次第':'mid','見送り候補':'ng','まだ判断できない':'non'};
 function pjRefresh(id){const sh=document.getElementById('sheet');if(window.__nxId===id&&sh&&sh.classList.contains('on')&&sh.dataset.t==='この物件の見立て')nxOpen(id)}
@@ -3488,13 +3489,21 @@ function pjArea(p,d,stale){if(isEx(p))return '';
   ${a.v!==2&&!stale?`<div class="pft pjar0"><p>昼と夜の街の様子や、周りにある物は、まだ調べていません。</p><button class="btn ghost sm" data-pj="redo:${p.id}">昼と夜の様子も調べて、見立てを作り直す</button></div>`:''}
   <p class="ftn">AIがネットで調べた情報です。古いことや、違っていることがあります。大事な点は、現地で確かめてください。</p></div>`}
 /* 画面の上：見立て → なぜ → 周辺のこと → 成り立たせるなら → 次にすること */
+function pjInspection(d){
+  const sections=[['opening_cost','初期費用'],['operations','混む時間の運営'],['premises','契約・設備のリスク']];
+  return sections.map(([key,title])=>{
+    const item=d.inspection&&d.inspection[key];
+    if(!item||!item.fact||!item.impact||!item.check)return '';
+    return `<details class="card"><summary>${esc(title)}</summary><p><b>資料・計画から</b>　${esc(item.fact)}</p><p><b>この店への影響</b>　${esc(item.impact)}</p><p><b>確かめること</b>　${esc(item.check)}</p></details>`;
+  }).join('');
+}
 function pjTop(p){const d=pjData(p),ex=isEx(p),busy=PJ.busy[p.id],er=PJ.err[p.id];let stale=false;
   if(d&&!busy){try{stale=p.jg.h!==pjHash(pjFacts(p))}catch(e){}}
   const head=(cls,badge,msg,extra)=>`<div class="card pj ${cls}"><p class="hmk">${esc(p.n)}</p><div class="pjv">${badge}<b>${msg}</b></div>${pjNums(p)}${extra||''}</div>`;
   if(d&&!busy){const v=PJ_V[d.verdict]||'non';
-   return head(v,`<span class="pjb ${v}">${esc(d.verdict)}</span>`,esc(d.headline),stale?`<div class="pjst"><span>計画や金額が変わったので、見立てが古くなっています。</span><button class="btn ghost sm" data-pj="redo:${p.id}">見立てを作り直す</button></div>`:'')
+   return head(v,`<span class="pjb ${v}">${esc(d.verdict)}</span>`,esc(d.headline),stale?`<div class="pjst"><span>新しい条件・分析内容で見立てを更新できます。</span><button class="btn ghost sm" data-pj="redo:${p.id}">見立てを作り直す</button></div>`:'')
    +(d.reasons&&d.reasons.length?`<div class="card"><h2>なぜ、そう見えるか</h2>${d.reasons.map(x=>`<div class="pjr ${x.good?'good':'bad'}"><div class="pjrh"><span class="pja">${esc(x.axis)}</span><b>${esc(x.point)}</b><i>${x.good?'良い点':'気がかり'}</i></div><p>${esc(x.basis)}</p></div>`).join('')}</div>`:'')
-   +pjArea(p,d,stale)
+   +pjArea(p,d,stale)+pjInspection(d)
    +(d.make_work&&d.make_work.length?`<div class="card"><h2>この物件で成り立たせるなら</h2>${d.make_work.map((x,i)=>`<div class="pjm"><div class="pfoh"><span class="nn">${i+1}</span><b>${esc(x.change)}</b></div><p>${esc(x.effect)}</p><p class="pjc"><small>お店の思いとの兼ね合い</small>${esc(x.conflict)}</p></div>`).join('')}${condOn()?`<button class="lk" data-pj="det:${p.id}">数字で試す（下の「詳しい数字と、試せる案」）</button>`:''}</div>`:'')
    +pjNext(p,d)
    +(d.compare&&!ex?`<div class="pft pjcp"><b>ほかの候補と比べると</b><p>${esc(d.compare)}</p><button class="lk" data-pf="back:">候補を並べて見る</button></div>`:'')
