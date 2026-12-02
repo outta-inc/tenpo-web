@@ -2464,7 +2464,8 @@ function accSheet(login){const n=Object.values(IVS.answers).filter(a=>a.value!=n
  <div class="field" style="margin-top:14px"><label>メールで${login?'ログイン':'登録'}</label><input type="email" id="acc_mail" autocomplete="email" inputmode="email" placeholder="メールアドレス"></div>
  <button class="btn ghost" data-accgo="email">${login?'ログイン':'登録'}用のリンクを送る</button><p class="iverr" id="acc_err"></p>
  <button class="btn ghost" data-act="close">${login?'やめる':'あとで登録する'}</button>
- <p class="ftn">登録は無料です。事務局への相談や、LINEの友だち追加とは別の操作です。</p>`)}
+ <p class="ftn">登録は無料です。事務局への相談や、LINEの友だち追加とは別の操作です。</p>
+ <p class="ftn">入力した内容は、<a href="https://tenpo-os.com/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>にしたがって扱います。</p>`)}
 async function accGo(prov){const err=m=>{const e=document.getElementById('acc_err');if(e)e.textContent=m};err('');
  let email='';if(prov==='email'){email=(document.getElementById('acc_mail').value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err('メールアドレスを確かめてください');return}}
  S._accP={at:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}ivSave();
