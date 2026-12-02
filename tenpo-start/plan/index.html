@@ -3143,7 +3143,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!
 function msImg(src,max){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);res(cv)};im.onerror=()=>rej(new Error('img'));im.src=src})}
 async function msToken(){if(typeof accLoad!=='function')return null;try{await accLoad();const g=await SB.auth.getSession();return g&&g.data&&g.data.session?g.data.session.access_token:null}catch(e){return null}}
 function msWait(t){openSheet(`<h3>物件の資料を読み取っています</h3><div class="mswait"><span class="msspin"></span><p>${t}</p></div><button class="btn ghost" data-act="close">やめる</button>`)}
-const msMan=v=>v==null||v===''?'':String(Math.round(v/1000)/10);
+const msMan=v=>v==null||v===''?'':String(v/10000);
 function msName(d){if(d.name&&!/^(店舗|貸店舗|テナント|物件)/.test(d.name))return d.name+(d.floor&&!String(d.name).includes(d.floor)?' '+d.floor:'');const a=[];if(d.station)a.push(d.station+(d.walk_min?d.walk_min+'分':''));if(d.floor)a.push(d.floor);return a.join('・')||d.name||`物件${(st().pp||[]).length+1}`}
 function msChecks(d){const c=[],biz=cur,fl=d.floor_num;
  if(fl!=null&&fl!==1)c.push(fl<0?'地下：入口が通りから見えるか、看板を出せる場所':'2階より上：看板を出せる場所と、階段・エレベーターの入りやすさ');
@@ -3278,7 +3278,31 @@ function msConfirm(d,ths,left,note,into,smp,mb){const s=st(),P0=into?(s.pp||[]).
   const tx=x=>x==='税別'||x==='税込'?x:'不明',cs=d.common_yen>0?'amt':d.common_yen===0?'zero':U.has('common_yen')?'unread':'none';
   const AI={rent:d.rent_yen!=null?d.rent_yen:null,rtx:tx(d.tax),cs:cs==='unread'?'amt':cs,com:d.common_yen>0?d.common_yen:null,ctx:d.common_tax?tx(d.common_tax):cs==='amt'?tx(d.tax):'不明',
    tsubo:d.area_tsubo!=null?Math.round(d.area_tsubo*10)/10:d.area_m2!=null?Math.round(d.area_m2/3.30579*10)/10:null,floor:d.floor||'',dep,key,brk};
-  const ctxGuess=cs==='amt'&&!d.common_tax;
+  // 追加資料にない欄は、前回の読み取りを引き継ぐ。明記された0円は新しい値。
+  const kept=[];
+  if(P0){
+    const old=P0.ai||{}, mon=P0.mon||{}, init=P0.init||{};
+    const keep=(k,value,label)=>{
+      if(value==null||value==='')return;
+      AI[k]=value;
+      if(label)kept.push(label);
+    };
+    if(AI.rent==null)keep('rent',old.rent??mon.rent,'賃料');
+    if(AI.rtx==='不明')keep('rtx',old.rtx??mon.rtx);
+    if(d.common_yen==null && (mon.cs==='amt'||mon.cs==='zero'||old.cs==='amt'||old.cs==='zero')){
+      keep('cs',old.cs??mon.cs,'共益費');
+      keep('com',old.com??mon.com);
+      keep('ctx',old.ctx??mon.ctx);
+    }else if(cs==='amt'&&!d.common_tax){
+      keep('ctx',old.ctx??mon.ctx);
+    }
+    for(const [k,label] of [['dep','保証金・敷金'],['key','礼金'],['brk','仲介手数料']]){
+      if(AI[k]==null)keep(k,old[k]??(init[k]>0?init[k]:null),label);
+    }
+    if(AI.tsubo==null)keep('tsubo',old.tsubo??(P0.tsubo||null),'広さ');
+    if(!AI.floor)keep('floor',old.floor||P0.floor,'階');
+  }
+  const ctxGuess=cs==='amt'&&!d.common_tax&&!(P0?.mon?.ctx||P0?.ai?.ctx);
   const diffs=[];if(P0&&P0.ai)[['rent','賃料'],['com','共益費']].forEach(([k,l])=>{const a=P0.ai[k],b=AI[k];if(a!=null&&b!=null&&a!==b&&fx[k]==null)diffs.push([k,l,a,b])});
   const V={};for(const k in AI)V[k]=fx[k]!==undefined?fx[k]:AI[k];
   const nm=P0?P0.n:smp?'見本：淡路町ビル':msName(d);
@@ -3286,7 +3310,7 @@ function msConfirm(d,ths,left,note,into,smp,mb){const s=st(),P0=into?(s.pp||[]).
   window.__ms={d,ths,AI,into,diffs,smp:!!smp,P0n:P0?P0.n:null,mb:mb||null,ag0};window.__msDirty=1;
   const ux=k=>U.has(k)?'msu':'';
   openSheet(`<h3>読み取り結果</h3>${mb?`<p class="mbp">まとめて読み取り ${mb.i}/${mb.n}件目</p>`:''}
-  <p class="shl">${smp?'見本の物件（架空）で、読み取りの結果を試しています。':'AIが資料から読み取った中身です。'}黄色の所は、読めなかったか、自信のない所です。資料と見比べて、違う所はその場で直せます。${P0?`<br>「${esc(P0.n)}」に資料を足して読み直しました。あなたが直した所は、そのまま残しています。`:''}</p>
+  <p class="shl">${smp?'見本の物件（架空）で、読み取りの結果を試しています。':'AIが資料から読み取った中身です。'}黄色の所は、読めなかったか、自信のない所です。資料と見比べて、違う所はその場で直せます。${P0?`<br>「${esc(P0.n)}」に資料を足して読み直しました。あなたが直した所は、そのまま残しています。${kept.length?`前回の資料から引き継いだ欄：${kept.join('・')}。`:''}`:''}</p>
   <div class="msths">${ths.map((t,i)=>`<button type="button" data-mszoom="${i}" aria-label="${esc(t.l)}を大きく見る"><img src="${t.d}" alt=""><span>${esc(t.l)}</span></button>`).join('')}</div>
   ${note&&note.length?`<p class="ftn">${note.map(esc).join('<br>')}</p>`:''}
   ${diffs.length?`<div class="pft msdf"><b>資料によって金額が違います</b>${diffs.map(x=>`<p>${x[1]}：前の資料 ${man(x[2])}／今回 ${man(x[3])}</p>`).join('')}<p>不動産会社に確かめるまで、合計は確定しません。正しい方が分かっていれば、直してください。</p></div>`:''}
@@ -3294,7 +3318,7 @@ function msConfirm(d,ths,left,note,into,smp,mb){const s=st(),P0=into?(s.pp||[]).
   <div class="field ${AI.rent==null||ux('rent_yen')?'msu':''}"><label for="mc_r">賃料（万円）</label><input id="mc_r" type="number" inputmode="decimal" value="${msMan(V.rent)}"></div>
   <div class="field ${V.rtx==='不明'?'msu':''}"><label>賃料の税</label>${msSeg('mc_rtx',['税込','税別',['不明','書いていない']],V.rtx)}</div>
   <div class="field ${cs==='none'||cs==='unread'?'msu':''}"><label>共益費・管理費</label>${msSeg('mc_cs',[['amt','金額がある'],['zero','0円と書いてある'],['none','書いていない']],V.cs)}
-   ${cs==='none'?'<small class="msm">資料に共益費の記載がありません。0円とは限らないので「要確認」にします。</small>':cs==='unread'?'<small class="msm">共益費の欄はありましたが、金額を読み取れませんでした。</small>':''}</div>
+   ${cs==='none'&&V.cs==='none'?'<small class="msm">資料に共益費の記載がありません。0円とは限らないので「要確認」にします。</small>':cs==='unread'?'<small class="msm">共益費の欄はありましたが、金額を読み取れませんでした。</small>':''}</div>
   <div id="mc_cbox" ${V.cs==='amt'?'':'hidden'}><div class="field ${cs==='unread'||ux('common_yen')?'msu':''}"><label for="mc_c">共益費（万円）</label><input id="mc_c" type="number" inputmode="decimal" value="${msMan(V.com)}"></div>
    <div class="field ${V.ctx==='不明'||ctxGuess?'msu':''}"><label>共益費の税</label>${msSeg('mc_ctx',['税込','税別',['不明','書いていない']],V.ctx)}${ctxGuess?'<small class="msm">共益費の税は、賃料と同じ扱いで仮に入れています。資料で確かめてください。</small>':''}</div></div>
   <div class="mstot" id="mc_tot"></div>
