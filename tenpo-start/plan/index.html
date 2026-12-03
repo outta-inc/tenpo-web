@@ -3729,6 +3729,18 @@ function cbFlow(){if(cur==='b')return '';const s=st(),r=calc(),f=r.f,ow=s.ow,tmp
  ${r.inc?row('＋','売上のほかに入るお金',r.inc,'場所の貸し出しなど','inc',false):''}
  <div class="cbft"><span>＝ 家賃を払う前に残る額</span><b>${man(r.cap)}</b></div>
  <p class="cbn">行を押すと、その数字の所へ移ります。「仮」は、まだあなたの数字に替えていない所です。</p></div>`}
+/* 受けきれるか（2026-12-03）：席のお店で、席と時間から見た1日の上限と、要る人数・見込みを比べる。
+   上限 ＝ 席 × 開けている時間 ÷ 1人が席にいる時間。2つの欄（s.capq）が空の間は、何も出さない。計算の結果は変えない */
+function capInfo(){if(cur!=='a'&&cur!=='d'&&cur!=='b')return null;const s=st(),q=s.capq;if(!q||!(q.open>0)||!(q.stay>0))return null;
+ const r=calc(),seats=cur==='b'?r.seats:r.f.seats,max=Math.floor(seats*q.open*60/q.stay);if(!(max>0))return null;
+ const have=Math.round(seats*r.f.turns*10)/10,rr=cur==='b'?null:refRent(),n=rr?hmNeed(rr.rent):null;
+ return{max,have,need:n?n.need:null,pH:Math.round(have/max*100),pN:n?Math.round(n.need/max*100):null}}
+function capG(){if(cur!=='a'&&cur!=='d'&&cur!=='b')return '';const s=st(),q=s.capq||{},c=capInfo(),b1=bandOn()?bandNm()[0]+'の':'';
+ const row=(k,t,v)=>`<button class="nsrow" data-capq="${k}"><span class="tx"><b>${t}</b></span><span class="v">${v}</span><span class="cbsrc you">あなた</span><i>›</i></button>`;
+ const over=c&&(c.pH>100||(c.pN!=null&&c.pN>100));
+ return `<div class="cbg" id="cbg_cap"><div class="cbh">受けきれるか（席と時間）</div><p class="cbn">席の数と時間から、1日に入れる人数の上限を出します。入れなくても、計算は変わりません。</p>
+ ${row('open',b1+'開けている時間（1日）',q.open>0?`${rd2(q.open)}時間`:'まだ')}${row('stay','1人が席にいる時間',q.stay>0?`${q.stay}分`:'まだ')}
+ ${c?`<p class="cbhint"${over?' style="color:var(--bad);background:var(--badbg)"':''}>上限の目安は、1日${c.max}人（${cur==='b'?calc().seats:s.f.seats.v}席 × ${rd2(q.open)}時間 ÷ ${q.stay}分）。<br>${c.need!=null?`続けるのに要る1日${c.need}人は、席と時間から見た上限の${c.pN}%です。<br>`:''}いまの見込みの1日${c.have}人は、上限の${c.pH}%です。${over?'<br><b>上限を超えています。この席と時間では、受けきれない計算です。</b>':''}</p><p class="cbn">上限は、開けている間ずっと満席が続いた時の数です。実際は混む時間に集まるので、100%に近いほど、受けきれない日が出ます。</p>`:''}</div>`}
 function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=cur==='a'||cur==='d';
  const pp=s.pp||[],pk=pp.find(x=>x.id===s.pick),w=s.wish||{},sw=w.seats&&s.f.seats&&w.seats.max>s.f.seats.v?w.seats:null;
  const grp=(id,t,ks,extra)=>{const rs=ks.map(nsRow).join('');return rs||extra?`<div class="cbg" id="cbg_${id}"><div class="cbh">${t}</div>${rs}${extra||''}</div>`:''};
@@ -3749,6 +3761,7 @@ function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=c
  ${cbFlow()}
  ${grp('cust',bandOn()?`お客さんの入り方と売上（${n1}）`:memOn()?'会員と売上':'お客さんの入り方と売上',memOn()?['members','price','churn','visits','days','beds','dur','gap','hours','staff']:['seats','turns','price','days','util','beds','dur','gap','hours','staff','peak','peakH','off','stop','team','make','work'])}
  ${bandG}
+ ${capG()}
  ${offOk()?`<div class="cbg" id="cbg_off"><div class="cbh">店内以外の売り方${s.off&&(s.off.tk||s.off.dv)?'<span class="cbnew" style="background:var(--green)">入れています</span>':''}</div><p class="cbn">持ち帰りやデリバリーで売る分です。店内と同じ日に売る計算です。売らないなら、このままで大丈夫です。</p>${offRows()}</div>`:''}
  ${cur==='b'?'':`<div class="cbg" id="cbg_inc"><div class="cbh">売上のほかに入るお金${s.inc&&s.inc.v?'<span class="cbnew" style="background:var(--green)">入れています</span>':''}</div><p class="cbn">夜だけ場所を貸す、間貸しをする、など。毎月決まって入る額です。無ければ、このままで大丈夫です。</p>
   <button class="nsrow" data-cbinc="1"><span class="tx"><b>毎月入る額</b></span><span class="v">${s.inc&&s.inc.v?man(s.inc.v):'なし'}</span><span class="cbsrc you">あなた</span><i>›</i></button></div>`}
@@ -3762,6 +3775,13 @@ function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=c
  const c=cbSum();$i('cbsum').innerHTML=`<div><small>${c.lab}</small><b>${c.big}</b></div><span>${c.sub}${c.gap?`<br><em class="${c.gapOk?'ok':'ng'}">${c.gap}</em>`:''}</span>`;
  const back=()=>{const sc=sheet.scrollTop;cbSheet();$i('sheet').scrollTop=sc};
  sheet.querySelectorAll('[data-ns]').forEach(b=>b.onclick=()=>{const sc=sheet.scrollTop;numSheet(b.dataset.ns,()=>{cbSheet();$i('sheet').scrollTop=sc})});
+ sheet.querySelectorAll('[data-capq]').forEach(b=>b.onclick=()=>{const k=b.dataset.capq,sc=sheet.scrollTop,O=k==='open',L=O?'開けている時間（1日）':'1人が席にいる時間',u=O?'時間':'分',cur0=(s.capq||{})[k]||0;
+  const put=v=>{s.capq=s.capq||{};if(v>0)s.capq[k]=v;else delete s.capq[k];if(!Object.keys(s.capq).length)delete s.capq};
+  nsOpen({t:L,short:L,unit:u,v:cur0,step:O?0.5:5,min:0,max:O?24:600,fmt:v=>v?`${rd2(v)}${u}`:'なし',
+   ch:O?null:[['さっと',20,'カウンターで食べて、すぐ出る'],['ふつう',45,'食事をして出る'],['ゆっくり',90,'お茶や会話、コース']],
+   intro:O?'お客さんを入れている時間を打ってください。仕込みや片付けの時間は入れません。':'お店のやり方から選ぶと、すぐ入ります。分かっている数字があれば、下に打ってください。',
+   eff:v=>{const o=s.capq?{...s.capq}:null;put(v);const c=capInfo();if(o)s.capq=o;else delete s.capq;return c?`<span>この数字だと</span><b>上限の目安は 1日${c.max}人</b>`:''},
+   set:v=>{put(v);log(`${L}を ${v?rd2(v)+u:'なし'} にした`)},back:()=>{cbSheet();$i('sheet').scrollTop=sc}})});
  sheet.querySelectorAll('[data-b2]').forEach(b=>b.onclick=()=>{const sc=sheet.scrollTop;b2Sheet(b.dataset.b2,()=>{cbSheet();$i('sheet').scrollTop=sc})});
  sheet.querySelectorAll('[data-offq]').forEach(b=>b.onclick=()=>{const[c,q]=b.dataset.offq.split(':'),sc=sheet.scrollTop;offSheet(c,q,()=>{cbSheet();$i('sheet').scrollTop=sc})});
  sheet.querySelectorAll('[data-offadd]').forEach(b=>b.onclick=()=>{const c=b.dataset.offadd,sc=sheet.scrollTop;offAdd(c);const fin=()=>{cbSheet();$i('sheet').scrollTop=sc};offSheet(c,'orders',c==='dv'?()=>offSheet('dv','fee',fin):fin)});
