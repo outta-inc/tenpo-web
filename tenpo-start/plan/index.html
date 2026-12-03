@@ -3741,6 +3741,22 @@ function capG(){if(cur!=='a'&&cur!=='d'&&cur!=='b')return '';const s=st(),q=s.ca
  return `<div class="cbg" id="cbg_cap"><div class="cbh">受けきれるか（席と時間）</div><p class="cbn">席の数と時間から、1日に入れる人数の上限を出します。入れなくても、計算は変わりません。</p>
  ${row('open',b1+'開けている時間（1日）',q.open>0?`${rd2(q.open)}時間`:'まだ')}${row('stay','1人が席にいる時間',q.stay>0?`${q.stay}分`:'まだ')}
  ${c?`<p class="cbhint"${over?' style="color:var(--bad);background:var(--badbg)"':''}>上限の目安は、1日${c.max}人（${cur==='b'?calc().seats:s.f.seats.v}席 × ${rd2(q.open)}時間 ÷ ${q.stay}分）。<br>${c.need!=null?`続けるのに要る1日${c.need}人は、席と時間から見た上限の${c.pN}%です。<br>`:''}いまの見込みの1日${c.have}人は、上限の${c.pH}%です。${over?'<br><b>上限を超えています。この席と時間では、受けきれない計算です。</b>':''}</p><p class="cbn">上限は、開けている間ずっと満席が続いた時の数です。実際は混む時間に集まるので、100%に近いほど、受けきれない日が出ます。</p>`:''}</div>`}
+/* 人を1人足すと（2026-12-03）：人数を1つ増やした形で計算し直し、今の形と数字を並べる。勧めない。計算の結果は変えない。
+   a：あなた以外に立つ人＋1。d：人件費に1人ぶん（時給 × 時間 × 日数）。t：ピーク時の人数＋1と、その人の費用。c：施術する人＋1（費用は取り分の割合で、今の式のまま）。
+   足す人の時間と時給（s.add1）は、入れるまで：時間＝a は今の人と同じ・ほかは5時間、時給＝計画の時給（無ければ1,300円） */
+function plusOne(){if(!['a','d','t','c'].includes(cur)||memOn())return null;const s=st(),f=vals(),A=s.add1||{},h=A.h>0?A.h:(cur==='a'&&f.staffH>0?f.staffH:5),w=A.w>0?A.w:(f.wage||1300);
+ if(cur==='c'&&f.staff+1>f.beds)return{stop:'台が足りないので、人を足しても増えません。',h,w};
+ const over=cur==='a'?{extra:f.extra+1,staffH:f.extra>0?f.staffH:h}:cur==='t'?{team:f.team+1}:cur==='c'?{staff:f.staff+1}:{};
+ const add=cur==='d'||cur==='t'?Math.round(w*h*f.days):0,rr=refRent(),r0=calc(),n0=rr?hmNeed(rr.rent):null;
+ const o=s.fix;if(add)s.fix={v:((o&&+o.v)||0)+add};let r1,n1;try{r1=calc(over);n1=rr?hmNeed(rr.rent,over):null}finally{if(add){if(o)s.fix=o;else delete s.fix}}
+ const cost=cur==='d'||cur==='t'?add:r1.labor-r0.labor;
+ return{h,w,cost,sales:r1.sales-r0.sales,cap0:r0.cap,cap1:r1.cap,need0:n0?n0.need:null,need1:n1?n1.need:null,unit:n0?n0.unit:'',sameSales:Math.abs(r1.sales-r0.sales)<1}}
+function plusG(){const p=plusOne();if(!p)return '';const s=st(),A=s.add1||{},d=p.cap1-p.cap0;
+ const row=(k,t,v,set)=>`<button class="nsrow" data-add1="${k}"><span class="tx"><b>${t}</b></span><span class="v">${v}</span><span class="cbsrc ${set?'you':'tmp'}">${set?'あなた':'仮'}</span><i>›</i></button>`;
+ const same=cur==='a'&&vals().extra>0,rows=cur==='c'?'':same?`<p class="cbn">足す人は、いまの人と同じ ${rd2(vals().staffH)}時間・時給${yen(p.w)} で計算しています。</p>`:row('h','足す人が1日に入る時間',`${rd2(p.h)}時間`,A.h>0)+(cur==='d'?row('w','足す人の時給',yen(p.w),A.w>0):'');
+ return `<div class="cbg" id="cbg_plus"><div class="cbh">人を1人足すと</div><p class="cbn">いまの形と、1人足した形を並べます。計画の数字は変わりません。</p>${p.stop?`<p class="cbhint">${p.stop}</p>`:`${rows}
+ <p class="cbhint">人にかかるお金：毎月 ＋${man(p.cost)}<br>月の売上：${p.sameSales?'変わらない計算です':`＋${man(p.sales)}`}<br>家賃を払う前に残る額：${man(p.cap0)} → ${man(p.cap1)}（${d>=0?'+':'−'}${man(Math.abs(d))}）${p.need0!=null&&p.need1!=null?`<br>続けるのに要る数：1日${p.need0}${p.unit} → ${p.need1}${p.unit}`:''}</p>
+ <p class="cbn">${cur==='a'||cur==='d'?'この計算では、人を足しても売上は増えません。席と回転が同じためです。':cur==='t'?'ピークの注文が、出せる数を超えている時だけ、売上が増えます。':'予約の埋まり具合は、いまと同じ割合で計算しています。'}</p>`}</div>`}
 function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=cur==='a'||cur==='d';
  const pp=s.pp||[],pk=pp.find(x=>x.id===s.pick),w=s.wish||{},sw=w.seats&&s.f.seats&&w.seats.max>s.f.seats.v?w.seats:null;
  const grp=(id,t,ks,extra)=>{const rs=ks.map(nsRow).join('');return rs||extra?`<div class="cbg" id="cbg_${id}"><div class="cbh">${t}</div>${rs}${extra||''}</div>`:''};
@@ -3768,6 +3784,7 @@ function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=c
  ${grp('cost','材料と経費',['costRate','otherRate','loan'],`<button class="nsrow" data-cbfix="1"><span class="tx"><b>毎月かかる経費</b></span><span class="v">${s.fix&&s.fix.v?man(s.fix.v):'まだ'}</span><span class="cbsrc you">あなた</span><i>›</i></button>${s.fix&&s.fix.v?'':'<p class="cbn">毎月かかる経費が、まだ入っていません。売上が少ない月も出ていく額です（通信・保険・リース・税理士など）。入れるまでは、0円で計算します。</p>'}<button class="lk" data-x="money">借りる額は「お金」で入れる ›</button>`)}
  ${owG}
  ${grp('ppl','スタッフ',['extra','staffH','hireH','wage','labor','share'])}
+ ${plusG()}
  ${place}
  ${!seatShop?grp('size','広さ',['perTsubo']):''}
  <div class="alt"><button data-ask="計算のもとの数字の決め方を相談したい">数字の決め方を、事務局に相談する</button></div>`);
@@ -3775,6 +3792,11 @@ function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=c
  const c=cbSum();$i('cbsum').innerHTML=`<div><small>${c.lab}</small><b>${c.big}</b></div><span>${c.sub}${c.gap?`<br><em class="${c.gapOk?'ok':'ng'}">${c.gap}</em>`:''}</span>`;
  const back=()=>{const sc=sheet.scrollTop;cbSheet();$i('sheet').scrollTop=sc};
  sheet.querySelectorAll('[data-ns]').forEach(b=>b.onclick=()=>{const sc=sheet.scrollTop;numSheet(b.dataset.ns,()=>{cbSheet();$i('sheet').scrollTop=sc})});
+ sheet.querySelectorAll('[data-add1]').forEach(b=>b.onclick=()=>{const k=b.dataset.add1,sc=sheet.scrollTop,H=k==='h',L=H?'足す人が1日に入る時間':'足す人の時給',p0=plusOne();
+  const put=v=>{s.add1=s.add1||{};if(v>0)s.add1[k]=v;else delete s.add1[k];if(!Object.keys(s.add1).length)delete s.add1};
+  nsOpen({t:L,short:L,unit:H?'時間':'円',v:H?p0.h:p0.w,step:H?0.5:10,min:H?0.5:1000,max:H?24:5000,fmt:v=>H?`${rd2(v)}時間`:yen(v),intro:'分かっている数字を打ってください。「人を1人足すと」の比べにだけ使います。',
+   eff:v=>{const o=s.add1?{...s.add1}:null;put(v);const p=plusOne();if(o)s.add1=o;else delete s.add1;return p&&!p.stop?`<span>この数字だと</span><b>人にかかるお金 毎月 ＋${man(p.cost)}</b>`:''},
+   set:v=>{put(v);log(`${L}を ${H?rd2(v)+'時間':yen(v)} にした`)},back:()=>{cbSheet();$i('sheet').scrollTop=sc}})});
  sheet.querySelectorAll('[data-capq]').forEach(b=>b.onclick=()=>{const k=b.dataset.capq,sc=sheet.scrollTop,O=k==='open',L=O?'開けている時間（1日）':'1人が席にいる時間',u=O?'時間':'分',cur0=(s.capq||{})[k]||0;
   const put=v=>{s.capq=s.capq||{};if(v>0)s.capq[k]=v;else delete s.capq[k];if(!Object.keys(s.capq).length)delete s.capq};
   nsOpen({t:L,short:L,unit:u,v:cur0,step:O?0.5:5,min:0,max:O?24:600,fmt:v=>v?`${rd2(v)}${u}`:'なし',
