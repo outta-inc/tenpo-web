@@ -681,7 +681,7 @@ a:{id:'a',chip:'Aさん：カフェ・住宅街・12席（連載の例）',biz:'
    how:'近くのカフェで1時間に入った人数を数える。数えた人数は実測、そこから出す回転数は推定として残します。'},
   days:{label:'月の営業日数',unit:'日',v:26,src:'tmp',min:10,max:31,step:1,range:[22,28],why:'①では聞いていません。週1日休みとして26日で置いています。',how:'休む曜日を決める。'},
   costRate:{label:'原価率',unit:'%',v:30,src:'tmp',min:15,max:50,step:1,range:[25,35],why:'コーヒーと温かいサンドイッチ（①の回答）の店として30%で置いています。',how:'出したい3品の材料費を書き出し、売値で割る。'},
-  otherRate:{label:'その他の経費',unit:'%',v:12,src:'tmp',min:5,max:25,step:1,range:[10,15],why:'水道光熱・消耗品・カード手数料など。',how:'物件が決まったら水道光熱の請求方法を聞く。'},
+  otherRate:{label:'売上に応じてかかる経費',unit:'%',v:12,src:'tmp',min:5,max:25,step:1,range:[10,15],why:'水道光熱・消耗品・カード手数料など。',how:'物件が決まったら水道光熱の請求方法を聞く。'},
   extra:{label:'自分以外の人数',unit:'人',v:1,src:'ans',min:0,max:6,step:1,note:'「ピーク時2人」から自分を引いた数'},
   staffH:{label:'補助の人が入る時間（1日）',unit:'時間',v:3,src:'tmp',min:0,max:12,step:0.5,range:[0,6],why:'店主1人を基本に、昼の混む時間だけ補助を頼む想定で、1日3時間と置いています。',how:'2人要る時間帯を書き出す。'},
   wage:{label:'時給',unit:'円',v:1300,src:'tmp',min:1000,max:2500,step:10,why:'この計画では、仮に時給1,300円と置いています。地域の最低賃金を下回らないようにします。'},
@@ -704,7 +704,7 @@ t:{id:'t',chip:'Tさん：カフェ・出勤前の持ち帰り・0席',biz:'カ�
   make:{label:'1人が1時間に出せる数',unit:'件',v:30,src:'tmp',min:10,max:60,step:1,why:'1件2分として30件で置いています。注文がこれを超えても売上は増えません。'},
   days:{label:'月の営業日数',unit:'日',v:22,src:'tmp',min:10,max:31,step:1,range:[20,26],why:'出勤前のお客さんが中心なので、平日のみ22日で置いています。',how:'土日に開けるかを決める。'},
   costRate:{label:'原価率',unit:'%',v:35,src:'tmp',min:15,max:50,step:1,range:[30,40],why:'持ち帰りはカップ・ふた・袋の分だけ高めに35%。',how:'1杯の材料費と容器代を書き出す。'},
-  otherRate:{label:'その他の経費',unit:'%',v:12,src:'tmp',min:5,max:25,step:1,range:[10,15],why:'水道光熱・消耗品・カード手数料など。'},
+  otherRate:{label:'売上に応じてかかる経費',unit:'%',v:12,src:'tmp',min:5,max:25,step:1,range:[10,15],why:'水道光熱・消耗品・カード手数料など。'},
   loan:{label:'借入の返済',unit:'円',v:40000,src:'tmp',min:0,max:300000,step:5000,range:[0,60000],why:'①では聞いていません。300万円を7年で返す例。',how:'設備の見積もりを取る。'},
   keep:{label:'あなたの取り分（毎月）',unit:'円',v:250000,src:'tmp',min:0,max:800000,step:10000,why:'①では聞いていません。25万円で置いています。'},
   rentRate:{label:'家賃を売上の何%と見るか',unit:'%',v:10,src:'tmp',min:5,max:20,step:1,why:'この計画では、仮に売上の10%と置いています。払ってよい家賃という意味ではありません。'},
@@ -722,7 +722,7 @@ b:{id:'b',chip:'Bさん：イタリアン・候補を内見中・28席',biz:'イ
   days:{label:'月の営業日数',unit:'日',v:26,src:'tmp',min:10,max:31,step:1,why:'①では聞いていません。'},
   costRate:{label:'原価率',unit:'%',v:32,src:'tmp',min:15,max:50,step:1,range:[30,36],why:'①では聞いていません。',how:'主力5品の原価を出す。'},
   labor:{label:'人件費（月）',unit:'円',v:900000,src:'tmp',min:0,max:2500000,step:10000,range:[750000,1050000],why:'①の回答「ピーク時4人」から、社員1人とアルバイト3人として置いています。',how:'曜日ごとに要る人数を書き出す。'},
-  otherRate:{label:'その他の経費',unit:'%',v:12,src:'tmp',min:5,max:25,step:1,range:[10,15],why:'水道光熱・消耗品など。',how:'内見で水道光熱の請求方法を聞く。'},
+  otherRate:{label:'売上に応じてかかる経費',unit:'%',v:12,src:'tmp',min:5,max:25,step:1,range:[10,15],why:'水道光熱・消耗品など。',how:'内見で水道光熱の請求方法を聞く。'},
   loan:{label:'借入の返済',unit:'円',v:130000,src:'tmp',min:0,max:500000,step:5000,range:[100000,160000],why:'①では聞いていません。1,000万円を7年で返す例。',how:'ピザ窯と内装の見積もりを取る。'}}},
 d:{id:'d',chip:'Dさん：いまお店がある・2店舗目・12席',biz:'カフェ',exist:1,
  ex:[['いまのお店','ランチ中心・10席'],['客単価','1,100円'],['1日の客数','55人'],['月の営業日数','22日'],['月の売上','約133万円'],['原価率','33%'],['人件費（月）','35万円'],['家賃（月）','18万円'],['店を任せられる人','まだいない']],
@@ -735,7 +735,7 @@ d:{id:'d',chip:'Dさん：いまお店がある・2店舗目・12席',biz:'カ�
   turns:{label:'1日の回転数',unit:'回転',v:5.5,src:'ex',min:0.5,max:8,step:0.1,range:[3.5,5.5],task:'turns',why:'いまのお店は10席で1日55人、5.5回転です。場所が変わると同じになるとは限りません。',how:'候補の場所の近くの店と、いまのお店で、同じ時間帯に入る人を数えて比べる。'},
   days:{label:'月の営業日数',unit:'日',v:22,src:'ex',min:10,max:31,step:1,why:'いまのお店と同じ22日。'},
   costRate:{label:'原価率',unit:'%',v:33,src:'ex',min:15,max:50,step:1,range:[31,35],why:'いまのお店と同じ33%。',how:'仕入れをまとめると下がるかを仕入れ先に聞く。'},
-  otherRate:{label:'その他の経費',unit:'%',v:12,src:'tmp',min:5,max:25,step:1,range:[10,15],why:'水道光熱・消耗品など。'},
+  otherRate:{label:'売上に応じてかかる経費',unit:'%',v:12,src:'tmp',min:5,max:25,step:1,range:[10,15],why:'水道光熱・消耗品など。'},
   labor:{label:'人件費（月）',unit:'円',v:350000,src:'ex',min:0,max:1500000,step:10000,range:[350000,500000],why:'いまのお店と同じ35万円。2店舗目は、任せる人の給与の分だけ増えることがあります。',how:'誰に任せるか、いくら払うかを決める。'},
   loan:{label:'借入の返済',unit:'円',v:60000,src:'tmp',min:0,max:300000,step:5000,range:[40000,90000],why:'500万円を7年で返す例。',how:'設備の見積もりを取る。'},
   keep:{label:'2店舗目から毎月残したい額',unit:'円',v:200000,src:'tmp',min:0,max:800000,step:10000,why:'20万円で置いています。'},
@@ -755,7 +755,7 @@ c:{id:'c',chip:'Cさん：サロン・ベッド2台・担当1人',biz:'サロン
   util:{label:'予約の埋まり具合',unit:'%',v:60,src:'tmp',min:10,max:100,step:5,range:[40,80],task:'util',why:'①では聞いていません。60%で置いています。',how:'今のお客さんのうち来てくれそうな人数を数える。'},
   days:{label:'月の営業日数',unit:'日',v:25,src:'tmp',min:10,max:31,step:1,why:'①では聞いていません。'},
   costRate:{label:'材料費の割合',unit:'%',v:10,src:'tmp',min:3,max:25,step:1,range:[8,15],why:'オイル・タオルなど。',how:'1回の施術で使う物を書き出す。'},
-  otherRate:{label:'その他の経費',unit:'%',v:12,src:'tmp',min:5,max:25,step:1,range:[10,15],why:'水道光熱・リネン・カード手数料など。'},
+  otherRate:{label:'売上に応じてかかる経費',unit:'%',v:12,src:'tmp',min:5,max:25,step:1,range:[10,15],why:'水道光熱・リネン・カード手数料など。'},
   share:{label:'2人目以降の取り分',unit:'%',v:40,src:'tmp',min:20,max:70,step:5,why:'自分以外の担当には、その人の売上の40%を払うと置いています。'},
   loan:{label:'借入の返済',unit:'円',v:60000,src:'tmp',min:0,max:300000,step:5000,range:[40000,80000],why:'500万円を7年で返す例。'},
   keep:{label:'あなたの取り分（毎月）',unit:'円',v:300000,src:'tmp',min:0,max:800000,step:10000,why:'①では聞いていません。30万円で置いています。'},
@@ -806,6 +806,8 @@ const V=k=>st().f[k].v;
 function vals(over){const o={};for(const[k,x]of Object.entries(st().f))o[k]=x.v;return Object.assign(o,over||{})}
 
 /* ===== 計算 ===== */
+/* 経費の内訳の言い方。毎月かかる経費を入れていない時は、今までと同じ「売上の◯%」 */
+const otherTxt=r=>(r.fix?`毎月${man(r.fix)} ＋ `:'')+`売上の${r.f.otherRate}%`;
 function calc(over){const f=vals(over),s=st();let r={f};
  if(cur==='a'){r.sales=f.seats*f.price*f.turns*f.days;r.labor=f.extra*f.staffH*f.wage*f.days}
  if(cur==='d'){r.sales=f.seats*f.price*f.turns*f.days;r.labor=f.labor}
@@ -819,7 +821,8 @@ function calc(over){const f=vals(over),s=st();let r={f};
  if(b2){const n2=cur==='t'?b2.orders:f.seats*b2.turns,sales2=n2*b2.price*b2.days;r.b2={sales:sales2,cost:sales2*b2.cost/100,add:b2.add*b2.days,have:Math.round(n2)};r.sales+=sales2;r.labor+=r.b2.add}
  r.off=null;const OF=offOk()&&s.off&&!(over&&over._nooff)?s.off:null;
  if(OF){const o={sales:0,cost:0,fee:0,add:0,orders:0,ch:{}};['tk','dv'].forEach(c=>{const x=OF[c];if(!x||(c==='dv'&&x.fee==null))return;const sl=x.orders*x.price*f.days,y={sales:sl,cost:sl*x.cost/100,fee:sl*(x.fee||0)/100,add:x.add*f.days,orders:x.orders};o.ch[c]=y;['sales','cost','fee','add','orders'].forEach(q=>o[q]+=y[q])});if(Object.keys(o.ch).length){r.off=o;r.sales+=o.sales;r.labor+=o.add}}
- r.cost=r.sales1*f.costRate/100+(r.b2?r.b2.cost:0)+(r.off?r.off.cost:0);r.other=r.sales*f.otherRate/100+(r.off?r.off.fee:0);
+ r.cost=r.sales1*f.costRate/100+(r.b2?r.b2.cost:0)+(r.off?r.off.cost:0);r.fix=s.fix&&!(over&&over._nofix)?(+s.fix.v||0):0;   /* 毎月かかる経費（売上と関係なく出ていく額。通信・保険・リース・税理士など。2026-12-03）。入れていない時は0で、今までの計算と同じ */
+ r.other=r.sales*f.otherRate/100+(r.off?r.off.fee:0)+r.fix;
  if(cur==='b'){r.pre=r.sales-r.cost-r.other-r.labor-f.loan;r.rent=s.sup?s.sup.rent+s.sup.common:null;r.profit=r.rent!=null?r.pre-r.rent:null}
  else{r.inc=s.inc&&!(over&&over._noinc)?(+s.inc.v||0):0;   /* 売上のほかに毎月入るお金（夜だけ場所を貸す、など。2026-11-29）。売上には入れない（原価・経費・家賃の割合は、店の売上で見る） */
   r.cap=r.sales-r.cost-r.other-r.labor-f.loan-f.keep+r.inc;r.ref=r.sales*f.rentRate/100;r.limit=Math.min(r.cap,r.ref)}
@@ -947,7 +950,7 @@ function rentCard(r){const f=r.f;let h=`<div class="card"><h2>${ic('yen')}家賃
  else h+=`<div class="verdict go"><b>参考額の${man(r.ref)}までなら、目標の${man(f.keep)}を残せます。</b><br>引き算の上では${man(r.cap)}まで払えますが、その差${man(r.cap-r.ref)}は売上が下ぶれた月の備えです。物件探しは${man(r.ref)}を目安に、${man(r.cap)}を超えない範囲で。</div>`;
  return h+repair(r)+(st().f.loan.src==='tmp'?`<p class="small" style="margin:12px 0 4px">借入の返済は、まだ仮置きです。この計画から、公庫に出す下書きができています。</p>${svBtn('kouko')}`:'')+'</div>'}
 function repair(r){const s=st();if((cur!=='a'&&cur!=='d')||s.f.turns.src!=='est'||!s.orig)return'';if(r.limit>=s.orig-500)return'';const f=r.f;
- const k=1-f.costRate/100-f.otherRate/100,fixed=r.labor+f.loan+f.keep-(r.inc||0);const need=Math.max((s.orig+fixed)/k,s.orig/(f.rentRate/100));
+ const k=1-f.costRate/100-f.otherRate/100,fixed=r.labor+f.loan+f.keep+(r.fix||0)-(r.inc||0);const need=Math.max((s.orig+fixed)/k,s.orig/(f.rentRate/100));
  return `<div class="verdict wait">回転数の推定が${f.turns}になり、家賃を払う前に残る額は最初の${man(s.orig)}から${man(r.limit)}に変わりました。元に戻すには、<b>客単価を${yen(Math.ceil(need/(f.seats*f.turns*f.days)/10)*10)}</b>にするか、<b>席を${Math.ceil(need/(f.price*f.turns*f.days))}席</b>にする必要があります。</div>`}
 function uncCard(){const sens=sensitivity(),s=st();const rest=cur==='b'?sens:sens.slice(1);if(!rest.length)return'';const o=cur==='b'?1:2;
  return `<div class="card"><h2>${ic('check')}このあと確かめること</h2><p class="lead">結果を大きく動かす順です。</p>${rest.slice(0,4).map((x,i)=>`<button class="nrow" data-edit="${x.k}"><span class="nn">${i+o}</span><span class="nt2"><b>${x.o.label}</b><small>いま ${fmtV(x.k,s.f[x.k].v)}・${srcLabel(x.k)}</small></span><span class="tag unk">最大${man(x.impact)}</span><em>›</em></button>`).join('')}</div>`}
@@ -2195,7 +2198,7 @@ function ivFirst(){const s=st(),f=vals(),r=calc(),lo=ivLow(),u=S._u||{},[n1,n2]=
  <details class="card flow-details" id="first-breakdown"><summary>${ic('chart')}売上・費用の内訳</summary>
  <div class="fr"><span>月の売上${lines.map(l=>`<small>${l}</small>`).join('')}</span><span class="v">${yen(r.sales)}</span></div>
  <div class="fr"><span>原価（売上の${f.costRate}%）${tg(ans('costRate'))}</span><span class="v">−${yen(r.cost)}</span></div>
- <div class="fr"><span>その他の経費（${f.otherRate}%）${tg(false)}<small>光熱費・消耗品・カードの手数料など</small></span><span class="v">−${yen(r.other)}</span></div>
+ <div class="fr"><span>その他の経費（${otherTxt(r)}）${tg(false)}<small>光熱費・消耗品・カードの手数料など</small></span><span class="v">−${yen(r.other)}</span></div>
  <div class="fr"><span>人件費${tg(false)}${hw?`<small>${hw}</small>`:''}</span><span class="v">${r.labor?'−':''}${yen(r.labor)}</span></div>
  <div class="fr"><span>借入の返済${tg(ans('loan'))}<small>借りる額と期間が決まったら直します</small></span><span class="v">${f.loan?'−':''}${yen(f.loan)}</span></div>
  ${f.keep>0?`<div class="fr"><span>${mgr?'店長の給料':'あなたの給料'}${tg(false)}</span><span class="v">−${yen(f.keep)}</span></div>`:''}
@@ -2595,7 +2598,7 @@ const HML={concept:['お店の形です。分かっている所からで大丈�
 /* 1日に来る人（持ち帰りは会計の件数、サロンは予約の件数）と、1人あたりの月の売上 */
 function hmPeople(r){const f=r.f;if(cur==='a'||cur==='d')return{have:Math.round(f.seats*f.turns),unit:'人',per:f.price*f.days};if(cur==='t')return{have:Math.round(r.orders),unit:'件',per:f.price*f.days};if(cur==='c')return memOn()?{have:Math.round(f.members),unit:'人',per:f.price}:{have:Math.round(r.perDay*10)/10,unit:'件',per:f.price*f.days};return null}
 /* その家賃の場所で、あなたの取り分まで残すのに要る1日の人数 */
-function hmNeed(rent,over){if(cur==='b'||!(rent>0))return null;const r=calc(over),f=r.f,pp=hmPeople(r);if(!pp||!(pp.per>0))return null;const lv=cur==='c'&&!memOn()&&r.simul>1?(r.simul-1)/r.simul*f.share/100:0,va=1-(f.costRate+f.otherRate)/100-lv;if(va<=0)return null;const c2=(r.b2?r.b2.sales*(1-f.otherRate/100)-r.b2.cost-r.b2.add:0)+(r.off?r.off.sales*(1-f.otherRate/100)-r.off.cost-r.off.fee-r.off.add:0),ns=Math.max(0,((lv?0:r.labor1)+f.loan+f.keep+rent-c2-(r.inc||0))/va);return{r,f,need:Math.ceil(ns/pp.per),have:pp.have,unit:pp.unit,ns,per:pp.per,gap:r.cap-rent}}
+function hmNeed(rent,over){if(cur==='b'||!(rent>0))return null;const r=calc(over),f=r.f,pp=hmPeople(r);if(!pp||!(pp.per>0))return null;const lv=cur==='c'&&!memOn()&&r.simul>1?(r.simul-1)/r.simul*f.share/100:0,va=1-(f.costRate+f.otherRate)/100-lv;if(va<=0)return null;const c2=(r.b2?r.b2.sales*(1-f.otherRate/100)-r.b2.cost-r.b2.add:0)+(r.off?r.off.sales*(1-f.otherRate/100)-r.off.cost-r.off.fee-r.off.add:0),ns=Math.max(0,((lv?0:r.labor1)+f.loan+f.keep+rent+(r.fix||0)-c2-(r.inc||0))/va);return{r,f,need:Math.ceil(ns/pp.per),have:pp.have,unit:pp.unit,ns,per:pp.per,gap:r.cap-rent}}
 function hmState(){const s=st(),f=vals(),p=P[cur],rc0=roadCount(),rd=rc0[0],rn=rc0[1],m=s.m||{},mn=Object.keys(m).filter(x=>x!=='unM'&&x!=='seiM'&&m[x]>0).length,L=x=>(s[x]||[]).length,B=cur==='b',n=B?null:hmNeed(s.rentSeen);
  const R={concept:['done',`${p.biz}${f.seats&&(cur==='a'||cur==='d')?`・${(s.wish&&s.wish.seats&&s.wish.seats.max>f.seats)?`${s.wish.seats.min}〜${s.wish.seats.max}席（内見で広げた）`:`${f.seats}席`}`:''}${f.price?memOn()?`・月額${yen(f.price)}`:`・1${cur==='c'?'回':'人'}${yen(f.price)}`:''}`],
   place:B?['doing','候補の物件を、いまのお店と比べる']:s.rentSeen?['doing',`見た家賃 ${man(s.rentSeen)}${L('pp')?`・候補${L('pp')}件`:''}`]:['todo','エリアと、そこの家賃を入れる所から'],
@@ -3628,7 +3631,7 @@ const NS_CH={
  members:o=>[['少なめ',Math.round(o.v*0.6),'開いて半年ほど'],['ふつう',o.v,'いまの計画の見込み'],['多め',Math.round(o.v*1.3),'口コミで増えてきたころ']],
  churn:o=>[['続く人が多い',3,'少人数で、顔なじみになりやすい'],['ふつう',o.v,'いまの計画の見込み'],['入れ替わりが多い',10,'気軽に入って、気軽にやめる']],
  util:o=>[['始めのころ',40,'開店から数か月はこのくらいの店が多い'],['ふつう',60,'常連さんがついてきたころ'],['よく埋まる',80,'予約が取りにくいくらい']]};
-const NS_LAB={hireH:()=>'人に任せる時間（1日）',price:()=>memOn()?'月額（1人）':cur==='c'?'1回の料金':'1人あたりの金額',members:()=>'会員の数',visits:()=>'1人が月に来る回数',churn:()=>'毎月やめる人の割合',seats:()=>'席の数',turns:()=>'1日に、席が何回うまるか',days:()=>'月に何日開けるか',costRate:()=>cur==='c'?'材料にかける割合':'材料にかける割合（原価率）',otherRate:()=>'光熱費など（売上の%）',extra:()=>'あなた以外に、お店に立つ人',staffH:()=>'その人が1日に入る時間',wage:()=>'人に払う時給',loan:()=>'借入の毎月の返済',labor:()=>'人件費（月）',beds:()=>'ベッドの数',util:()=>'予約がどのくらい埋まるか',perTsubo:()=>'1坪あたりの席数'};
+const NS_LAB={hireH:()=>'人に任せる時間（1日）',price:()=>memOn()?'月額（1人）':cur==='c'?'1回の料金':'1人あたりの金額',members:()=>'会員の数',visits:()=>'1人が月に来る回数',churn:()=>'毎月やめる人の割合',seats:()=>'席の数',turns:()=>'1日に、席が何回うまるか',days:()=>'月に何日開けるか',costRate:()=>cur==='c'?'材料にかける割合':'材料にかける割合（原価率）',otherRate:()=>'売上に応じてかかる経費（売上の%）',extra:()=>'あなた以外に、お店に立つ人',staffH:()=>'その人が1日に入る時間',wage:()=>'人に払う時給',loan:()=>'借入の毎月の返済',labor:()=>'人件費（月）',beds:()=>'ベッドの数',util:()=>'予約がどのくらい埋まるか',perTsubo:()=>'1坪あたりの席数'};
 /* 時間帯 */
 const bandOn=()=>(cur==='a'||cur==='d'||cur==='t')&&!!st().band2;
 function bandNm(){const s=st();const n1=s.bandNm1||((pfOpenH()??18)>=15?'夜':'昼');return[n1,n1==='夜'?'昼':'夜']}
@@ -3720,12 +3723,40 @@ function cbFlow(){if(cur==='b')return '';const s=st(),r=calc(),f=r.f,ow=s.ow,tmp
  ${row('−','材料',r.cost,`売上の${f.costRate}%`,'costRate',tmp('costRate'))}
  ${row('−','人件費',peopleSum,lab.join('<br>＋ '),(!ow||!ow.work)?'own':'extra',stfTmp)}
  ${ow&&ow.work?row('−','あなたの給料',boss,boss?'':'まだ入れていません（引かずに計算）','own',false):''}
- ${row('−','光熱費など',r.other,`売上の${f.otherRate}%`,'otherRate',tmp('otherRate'))}
+ ${row('−','光熱費など',r.other,otherTxt(r),'otherRate',tmp('otherRate'))}
  ${row('−','借入の返済',f.loan,'','loan',tmp('loan'))}
  ${left?row('−','お店に残したい額',left,'','own',false):''}
  ${r.inc?row('＋','売上のほかに入るお金',r.inc,'場所の貸し出しなど','inc',false):''}
  <div class="cbft"><span>＝ 家賃を払う前に残る額</span><b>${man(r.cap)}</b></div>
  <p class="cbn">行を押すと、その数字の所へ移ります。「仮」は、まだあなたの数字に替えていない所です。</p></div>`}
+/* 受けきれるか（2026-12-03）：席のお店で、席と時間から見た1日の上限と、要る人数・見込みを比べる。
+   上限 ＝ 席 × 開けている時間 ÷ 1人が席にいる時間。2つの欄（s.capq）が空の間は、何も出さない。計算の結果は変えない */
+function capInfo(){if(cur!=='a'&&cur!=='d'&&cur!=='b')return null;const s=st(),q=s.capq;if(!q||!(q.open>0)||!(q.stay>0))return null;
+ const r=calc(),seats=cur==='b'?r.seats:r.f.seats,max=Math.floor(seats*q.open*60/q.stay);if(!(max>0))return null;
+ const have=Math.round(seats*r.f.turns*10)/10,rr=cur==='b'?null:refRent(),n=rr?hmNeed(rr.rent):null;
+ return{max,have,need:n?n.need:null,pH:Math.round(have/max*100),pN:n?Math.round(n.need/max*100):null}}
+function capG(){if(cur!=='a'&&cur!=='d'&&cur!=='b')return '';const s=st(),q=s.capq||{},c=capInfo(),b1=bandOn()?bandNm()[0]+'の':'';
+ const row=(k,t,v)=>`<button class="nsrow" data-capq="${k}"><span class="tx"><b>${t}</b></span><span class="v">${v}</span><span class="cbsrc you">あなた</span><i>›</i></button>`;
+ const over=c&&(c.pH>100||(c.pN!=null&&c.pN>100));
+ return `<div class="cbg" id="cbg_cap"><div class="cbh">受けきれるか（席と時間）</div><p class="cbn">席の数と時間から、1日に入れる人数の上限を出します。入れなくても、計算は変わりません。</p>
+ ${row('open',b1+'開けている時間（1日）',q.open>0?`${rd2(q.open)}時間`:'まだ')}${row('stay','1人が席にいる時間',q.stay>0?`${q.stay}分`:'まだ')}
+ ${c?`<p class="cbhint"${over?' style="color:var(--bad);background:var(--badbg)"':''}>上限の目安は、1日${c.max}人（${cur==='b'?calc().seats:s.f.seats.v}席 × ${rd2(q.open)}時間 ÷ ${q.stay}分）。<br>${c.need!=null?`続けるのに要る1日${c.need}人は、席と時間から見た上限の${c.pN}%です。<br>`:''}いまの見込みの1日${c.have}人は、上限の${c.pH}%です。${over?'<br><b>上限を超えています。この席と時間では、受けきれない計算です。</b>':''}</p><p class="cbn">上限は、開けている間ずっと満席が続いた時の数です。実際は混む時間に集まるので、100%に近いほど、受けきれない日が出ます。</p>`:''}</div>`}
+/* 人を1人足すと（2026-12-03）：人数を1つ増やした形で計算し直し、今の形と数字を並べる。勧めない。計算の結果は変えない。
+   a：あなた以外に立つ人＋1。d：人件費に1人ぶん（時給 × 時間 × 日数）。t：ピーク時の人数＋1と、その人の費用。c：施術する人＋1（費用は取り分の割合で、今の式のまま）。
+   足す人の時間と時給（s.add1）は、入れるまで：時間＝a は今の人と同じ・ほかは5時間、時給＝計画の時給（無ければ1,300円） */
+function plusOne(){if(!['a','d','t','c'].includes(cur)||memOn())return null;const s=st(),f=vals(),A=s.add1||{},h=A.h>0?A.h:(cur==='a'&&f.staffH>0?f.staffH:5),w=A.w>0?A.w:(f.wage||1300);
+ if(cur==='c'&&f.staff+1>f.beds)return{stop:'台が足りないので、人を足しても増えません。',h,w};
+ const over=cur==='a'?{extra:f.extra+1,staffH:f.extra>0?f.staffH:h}:cur==='t'?{team:f.team+1}:cur==='c'?{staff:f.staff+1}:{};
+ const add=cur==='d'||cur==='t'?Math.round(w*h*f.days):0,rr=refRent(),r0=calc(),n0=rr?hmNeed(rr.rent):null;
+ const o=s.fix;if(add)s.fix={v:((o&&+o.v)||0)+add};let r1,n1;try{r1=calc(over);n1=rr?hmNeed(rr.rent,over):null}finally{if(add){if(o)s.fix=o;else delete s.fix}}
+ const cost=cur==='d'||cur==='t'?add:r1.labor-r0.labor;
+ return{h,w,cost,sales:r1.sales-r0.sales,cap0:r0.cap,cap1:r1.cap,need0:n0?n0.need:null,need1:n1?n1.need:null,unit:n0?n0.unit:'',sameSales:Math.abs(r1.sales-r0.sales)<1}}
+function plusG(){const p=plusOne();if(!p)return '';const s=st(),A=s.add1||{},d=p.cap1-p.cap0;
+ const row=(k,t,v,set)=>`<button class="nsrow" data-add1="${k}"><span class="tx"><b>${t}</b></span><span class="v">${v}</span><span class="cbsrc ${set?'you':'tmp'}">${set?'あなた':'仮'}</span><i>›</i></button>`;
+ const same=cur==='a'&&vals().extra>0,rows=cur==='c'?'':same?`<p class="cbn">足す人は、いまの人と同じ ${rd2(vals().staffH)}時間・時給${yen(p.w)} で計算しています。</p>`:row('h','足す人が1日に入る時間',`${rd2(p.h)}時間`,A.h>0)+(cur==='d'?row('w','足す人の時給',yen(p.w),A.w>0):'');
+ return `<div class="cbg" id="cbg_plus"><div class="cbh">人を1人足すと</div><p class="cbn">いまの形と、1人足した形を並べます。計画の数字は変わりません。</p>${p.stop?`<p class="cbhint">${p.stop}</p>`:`${rows}
+ <p class="cbhint">人にかかるお金：毎月 ＋${man(p.cost)}<br>月の売上：${p.sameSales?'変わらない計算です':`＋${man(p.sales)}`}<br>家賃を払う前に残る額：${man(p.cap0)} → ${man(p.cap1)}（${d>=0?'+':'−'}${man(Math.abs(d))}）${p.need0!=null&&p.need1!=null?`<br>続けるのに要る数：1日${p.need0}${p.unit} → ${p.need1}${p.unit}`:''}</p>
+ <p class="cbn">${cur==='a'||cur==='d'?'この計算では、人を足しても売上は増えません。席と回転が同じためです。':cur==='t'?'ピークの注文が、出せる数を超えている時だけ、売上が増えます。':'予約の埋まり具合は、いまと同じ割合で計算しています。'}</p>`}</div>`}
 function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=cur==='a'||cur==='d';
  const pp=s.pp||[],pk=pp.find(x=>x.id===s.pick),w=s.wish||{},sw=w.seats&&s.f.seats&&w.seats.max>s.f.seats.v?w.seats:null;
  const grp=(id,t,ks,extra)=>{const rs=ks.map(nsRow).join('');return rs||extra?`<div class="cbg" id="cbg_${id}"><div class="cbh">${t}</div>${rs}${extra||''}</div>`:''};
@@ -3746,12 +3777,14 @@ function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=c
  ${cbFlow()}
  ${grp('cust',bandOn()?`お客さんの入り方と売上（${n1}）`:memOn()?'会員と売上':'お客さんの入り方と売上',memOn()?['members','price','churn','visits','days','beds','dur','gap','hours','staff']:['seats','turns','price','days','util','beds','dur','gap','hours','staff','peak','peakH','off','stop','team','make','work'])}
  ${bandG}
+ ${capG()}
  ${offOk()?`<div class="cbg" id="cbg_off"><div class="cbh">店内以外の売り方${s.off&&(s.off.tk||s.off.dv)?'<span class="cbnew" style="background:var(--green)">入れています</span>':''}</div><p class="cbn">持ち帰りやデリバリーで売る分です。店内と同じ日に売る計算です。売らないなら、このままで大丈夫です。</p>${offRows()}</div>`:''}
  ${cur==='b'?'':`<div class="cbg" id="cbg_inc"><div class="cbh">売上のほかに入るお金${s.inc&&s.inc.v?'<span class="cbnew" style="background:var(--green)">入れています</span>':''}</div><p class="cbn">夜だけ場所を貸す、間貸しをする、など。毎月決まって入る額です。無ければ、このままで大丈夫です。</p>
   <button class="nsrow" data-cbinc="1"><span class="tx"><b>毎月入る額</b></span><span class="v">${s.inc&&s.inc.v?man(s.inc.v):'なし'}</span><span class="cbsrc you">あなた</span><i>›</i></button></div>`}
- ${grp('cost','材料と経費',['costRate','otherRate','loan'],'<button class="lk" data-x="money">借りる額は「お金」で入れる ›</button>')}
+ ${grp('cost','材料と経費',['costRate','otherRate','loan'],`<button class="nsrow" data-cbfix="1"><span class="tx"><b>毎月かかる経費</b></span><span class="v">${s.fix&&s.fix.v?man(s.fix.v):'まだ'}</span><span class="cbsrc you">あなた</span><i>›</i></button>${s.fix&&s.fix.v?'':'<p class="cbn">毎月かかる経費が、まだ入っていません。売上が少ない月も出ていく額です（通信・保険・リース・税理士など）。入れるまでは、0円で計算します。</p>'}<button class="lk" data-x="money">借りる額は「お金」で入れる ›</button>`)}
  ${owG}
  ${grp('ppl','スタッフ',['extra','staffH','hireH','wage','labor','share'])}
+ ${plusG()}
  ${place}
  ${!seatShop?grp('size','広さ',['perTsubo']):''}
  <div class="alt"><button data-ask="計算のもとの数字の決め方を相談したい">数字の決め方を、事務局に相談する</button></div>`);
@@ -3759,6 +3792,18 @@ function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=c
  const c=cbSum();$i('cbsum').innerHTML=`<div><small>${c.lab}</small><b>${c.big}</b></div><span>${c.sub}${c.gap?`<br><em class="${c.gapOk?'ok':'ng'}">${c.gap}</em>`:''}</span>`;
  const back=()=>{const sc=sheet.scrollTop;cbSheet();$i('sheet').scrollTop=sc};
  sheet.querySelectorAll('[data-ns]').forEach(b=>b.onclick=()=>{const sc=sheet.scrollTop;numSheet(b.dataset.ns,()=>{cbSheet();$i('sheet').scrollTop=sc})});
+ sheet.querySelectorAll('[data-add1]').forEach(b=>b.onclick=()=>{const k=b.dataset.add1,sc=sheet.scrollTop,H=k==='h',L=H?'足す人が1日に入る時間':'足す人の時給',p0=plusOne();
+  const put=v=>{s.add1=s.add1||{};if(v>0)s.add1[k]=v;else delete s.add1[k];if(!Object.keys(s.add1).length)delete s.add1};
+  nsOpen({t:L,short:L,unit:H?'時間':'円',v:H?p0.h:p0.w,step:H?0.5:10,min:H?0.5:1000,max:H?24:5000,fmt:v=>H?`${rd2(v)}時間`:yen(v),intro:'分かっている数字を打ってください。「人を1人足すと」の比べにだけ使います。',
+   eff:v=>{const o=s.add1?{...s.add1}:null;put(v);const p=plusOne();if(o)s.add1=o;else delete s.add1;return p&&!p.stop?`<span>この数字だと</span><b>人にかかるお金 毎月 ＋${man(p.cost)}</b>`:''},
+   set:v=>{put(v);log(`${L}を ${H?rd2(v)+'時間':yen(v)} にした`)},back:()=>{cbSheet();$i('sheet').scrollTop=sc}})});
+ sheet.querySelectorAll('[data-capq]').forEach(b=>b.onclick=()=>{const k=b.dataset.capq,sc=sheet.scrollTop,O=k==='open',L=O?'開けている時間（1日）':'1人が席にいる時間',u=O?'時間':'分',cur0=(s.capq||{})[k]||0;
+  const put=v=>{s.capq=s.capq||{};if(v>0)s.capq[k]=v;else delete s.capq[k];if(!Object.keys(s.capq).length)delete s.capq};
+  nsOpen({t:L,short:L,unit:u,v:cur0,step:O?0.5:5,min:0,max:O?24:600,fmt:v=>v?`${rd2(v)}${u}`:'なし',
+   ch:O?null:[['さっと',20,'カウンターで食べて、すぐ出る'],['ふつう',45,'食事をして出る'],['ゆっくり',90,'お茶や会話、コース']],
+   intro:O?'お客さんを入れている時間を打ってください。仕込みや片付けの時間は入れません。':'お店のやり方から選ぶと、すぐ入ります。分かっている数字があれば、下に打ってください。',
+   eff:v=>{const o=s.capq?{...s.capq}:null;put(v);const c=capInfo();if(o)s.capq=o;else delete s.capq;return c?`<span>この数字だと</span><b>上限の目安は 1日${c.max}人</b>`:''},
+   set:v=>{put(v);log(`${L}を ${v?rd2(v)+u:'なし'} にした`)},back:()=>{cbSheet();$i('sheet').scrollTop=sc}})});
  sheet.querySelectorAll('[data-b2]').forEach(b=>b.onclick=()=>{const sc=sheet.scrollTop;b2Sheet(b.dataset.b2,()=>{cbSheet();$i('sheet').scrollTop=sc})});
  sheet.querySelectorAll('[data-offq]').forEach(b=>b.onclick=()=>{const[c,q]=b.dataset.offq.split(':'),sc=sheet.scrollTop;offSheet(c,q,()=>{cbSheet();$i('sheet').scrollTop=sc})});
  sheet.querySelectorAll('[data-offadd]').forEach(b=>b.onclick=()=>{const c=b.dataset.offadd,sc=sheet.scrollTop;offAdd(c);const fin=()=>{cbSheet();$i('sheet').scrollTop=sc};offSheet(c,'orders',c==='dv'?()=>offSheet('dv','fee',fin):fin)});
@@ -3774,6 +3819,11 @@ function cbSheet(focus){const s=st(),F=P[cur].fields;pickSync();const seatShop=c
   nsOpen({t:L,short:L,unit:'万円',v:Math.round(((s.inc&&s.inc.v)||0)/10000),step:1,min:0,max:300,fmt:v=>v?`${v}万円`:'なし',ch:[['なし',0,'売上だけで考える'],['5万円',5,''],['10万円',10,'']],
    lead:'夜だけ場所を貸す、間貸しをする、など。お店の売上とは別に、毎月決まって入る額です。',eff:v=>{const o=s.inc;if(v)s.inc={v:v*10000};else delete s.inc;const h=nsEffect({});if(o)s.inc=o;else delete s.inc;return h},
    set:v=>{if(v)s.inc={v:v*10000};else delete s.inc;log(`${L}を ${v?v+'万円':'なし'} にした`)},back:()=>{cbSheet();$i('sheet').scrollTop=sc}})});
+ sheet.querySelectorAll('[data-cbfix]').forEach(b=>b.onclick=()=>{const sc=sheet.scrollTop,L='毎月かかる経費';
+  nsOpen({t:L,short:L,unit:'万円',v:Math.round(((s.fix&&s.fix.v)||0)/1000)/10,step:0.1,min:0,max:300,fmt:v=>v?`${v}万円`:'なし',
+   intro:'売上が多い月も少ない月も、同じだけ出ていく額を打ってください。',lead:'通信・保険・リース・税理士・会計やレジの利用料など。家賃・人件費・借入の返済は、ここに入れません（別の所で引いています）。水道光熱やカードの手数料は「売上に応じてかかる経費」に入っています。',
+   eff:v=>{const o=s.fix;if(v)s.fix={v:Math.round(v*10000)};else delete s.fix;const h=nsEffect({});if(o)s.fix=o;else delete s.fix;return h},
+   set:v=>{if(v)s.fix={v:Math.round(v*10000)};else delete s.fix;log(`${L}を ${v?v+'万円':'なし'} にした`)},back:()=>{cbSheet();$i('sheet').scrollTop=sc}})});
  sheet.querySelectorAll('[data-cbpk]').forEach(b=>b.onclick=()=>{const p=pp.find(x=>x.id===b.dataset.cbpk);if(!p||s.pick===p.id)return;s.pick=p.id;s.rentSeen=p.rent;delete s._noPick;log(`「${esc(p.n)}」の家賃 ${man(p.rent)} で考えることにした`);save();render();back()});
  sheet.querySelectorAll('[data-cbgo]').forEach(b=>b.onclick=()=>{const el=sheet.querySelector(`[data-ns="${b.dataset.cbgo}"]`)||sheet.querySelector('#cbg_'+b.dataset.cbgo);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('cbflash');setTimeout(()=>el.classList.remove('cbflash'),1600)}});
  window.cbPrev=()=>{};
@@ -3879,7 +3929,7 @@ function planTop(v){if(cur==='b')return planTopB(v);
    return `<button class="nrow" data-edit="${x.k}"><span class="nt2"><b>${lab}が ${fmtV(x.k,x.worstV)} だったら</b><small>${a.o?'続けるのに要る数':'家賃を払う前に残る額'}</small></span><span class="tag ${a.o?(a.o.gap>=0?'unk':'ng'):(a.c>0?'unk':'ng')}">${a.o?D1()+a.o.need+a.o.unit:man(a.c)}</span><em>›</em></button>`}).join('')}</div>`}
  const leftR=Object.keys(F).filter(k=>F[k].range&&s.f[k]&&s.f[k].src==='tmp').length;
  h+=`<div class="card soft"><h2>契約の前に</h2><p class="lead" style="margin:0">物件や借入は、あとから戻しにくい判断です。${leftR?`仮の数字があと${leftR}つあります。全部でなくても、効く3つを確かめてからで間に合います。`:'大事な数字は、もう確かめてあります。'}決めた数字は「ここまでの歩み」に残るので、あとから見返せます。</p></div>`;
- const L=[['月の売上',SL.map(l=>slTxt(l)).join('<br>'),r.sales],['材料（原価）',`売上の${f.costRate}%`,-r.cost],['光熱費・消耗品など',`売上の${f.otherRate}%`,-r.other],['人に払うお金',cur==='a'?`${f.extra}人 × ${f.staffH}時間 × ${yen(f.wage)} × ${f.days}日`:'',-r.labor],['借りたお金の返済','毎月',-f.loan]];
+ const L=[['月の売上',SL.map(l=>slTxt(l)).join('<br>'),r.sales],['材料（原価）',`売上の${f.costRate}%`,-r.cost],['光熱費・消耗品など',otherTxt(r),-r.other],['人に払うお金',cur==='a'?`${f.extra}人 × ${f.staffH}時間 × ${yen(f.wage)} × ${f.days}日`:'',-r.labor],['借りたお金の返済','毎月',-f.loan]];
  if(rr)L.push(['家賃',esc(rr.n),-rent]);if(ow){L.push([ow.work?'あなたの給料':'店長の給料','',-(ow.work?ow.pay:ow.mgr)]);if(ow.left)L.push(['お店に残す','',-ow.left])}else L.push(['あなたの取り分','',-f.keep]);
  L.push([rr?'毎月の差':'家賃を払う前に残る','',last]);
  return h+`<details class="fold" data-fold="plan" ${s.fo?'open':''}><summary>計算の中身を見る</summary><div class="card"><table class="pltb">${L.map((x,i)=>`<tr class="${i===L.length-1?'tot':''}"><td><b>${x[0]}</b>${x[1]?`<small>${x[1]}</small>`:''}</td><td>${x[2]<0?'−':''}${man(Math.abs(x[2]))}</td></tr>`).join('')}</table><p class="small" style="margin:8px 0 0">数字は「計算のもと」で変えられます。</p></div></details>`}
